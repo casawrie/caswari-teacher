@@ -58,6 +58,7 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
 .status{padding:10px;border-radius:8px;margin-top:12px;display:none;line-height:1.5}
 .status.ok{display:block;background:#E8F4E9;color:#245C35}
 .status.error{display:block;background:#FBEAEA;color:#922E2E}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}.toolbar .field{flex:1;min-width:170px}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
 @media(max-width:650px){
 main{padding:13px}.grid,.stat-grid{grid-template-columns:1fr}
 header{padding:14px}.school-switch{width:100%}
@@ -84,6 +85,7 @@ header{padding:14px}.school-switch{width:100%}
 <nav>
   <button class="active" data-page="home" onclick="showPage('home')">Beranda</button>
   <button data-page="classes" onclick="showPage('classes')">Data Kelas</button>
+  <button data-page="students" onclick="showPage('students')">Data Siswa</button>
   <button data-page="schools" onclick="showPage('schools')">Sekolah</button>
   <button data-page="settings" onclick="showPage('settings')">Pengaturan</button>
 </nav>
@@ -208,6 +210,41 @@ header{padding:14px}.school-switch{width:100%}
   </div>
 </section>
 
+<section id="students" class="page">
+  <h2>Data Siswa</h2>
+  <p class="sub">Data siswa tersimpan terpisah sesuai sekolah dan kelas yang sedang aktif.</p>
+  <div class="card">
+    <div class="notice" id="studentSchoolNotice">Pilih sekolah terlebih dahulu.</div>
+    <h3 id="studentFormTitle">Tambah Siswa</h3>
+    <input type="hidden" id="studentEditId">
+    <div class="grid">
+      <div class="field full"><label>Nama Siswa *</label><input id="studentName" placeholder="Nama lengkap siswa"></div>
+      <div class="field"><label>NIS (opsional)</label><input id="studentNis" placeholder="Nomor Induk Siswa"></div>
+      <div class="field"><label>NISN (opsional)</label><input id="studentNisn" placeholder="Nomor Induk Siswa Nasional"></div>
+      <div class="field full"><label>Tingkat dan Rombel *</label><select id="studentClass"></select></div>
+    </div>
+    <div class="actions"><button onclick="saveStudent()">Simpan Siswa</button><button class="light" onclick="resetStudentForm()">Batal</button></div>
+    <div id="studentStatus" class="status"></div>
+  </div>
+  <div class="card">
+    <h3>Impor dan Format Excel</h3>
+    <p class="sub">Gunakan templat agar susunan kolom sesuai. Kolom Nama Siswa, Tingkat, dan Rombel wajib diisi. NIS dan NISN boleh kosong.</p>
+    <div class="actions"><button class="light" onclick="downloadStudentTemplate()">Unduh Format Excel</button></div>
+    <div class="field" style="margin-top:14px"><label>Pilih file Excel atau CSV</label><input type="file" id="studentImportFile" accept=".xlsx,.xls,.csv"></div>
+    <div class="actions"><button onclick="importStudents()">Impor Data Siswa</button></div>
+    <div id="importStatus" class="status"></div>
+    <p class="hint">Impor akan menambahkan siswa ke sekolah aktif. Data yang sudah ada tidak dihapus. Pastikan file Excel memiliki kolom: Nama Siswa, NIS, NISN, Tingkat, Rombel.</p>
+  </div>
+  <div class="card">
+    <h3>Daftar Siswa</h3>
+    <div class="toolbar">
+      <div class="field"><label>Cari siswa</label><input id="studentSearch" placeholder="Nama, NIS, atau NISN" oninput="renderStudents()"></div>
+      <div class="field"><label>Filter kelas</label><select id="studentFilterClass" onchange="renderStudents()"><option value="">Semua kelas</option></select></div>
+    </div>
+    <div id="studentList"></div>
+  </div>
+</section>
+
 <section id="settings" class="page">
   <h2>Pengaturan</h2>
   <p class="sub">Profil guru, penyimpanan, dan pencadangan data.</p>
@@ -236,7 +273,7 @@ header{padding:14px}.school-switch{width:100%}
   </div>
   <div class="card">
     <h3>Backup dan Pemulihan</h3>
-    <p class="sub">Backup mencakup profil guru, seluruh sekolah, dan seluruh data kelas.</p>
+    <p class="sub">Backup mencakup profil guru, seluruh sekolah, data kelas, dan data siswa.</p>
     <div class="actions"><button onclick="downloadBackup()">Unduh Backup JSON</button></div>
     <div class="field" style="margin-top:15px">
       <label>Pulihkan dari file backup JSON</label>
@@ -258,6 +295,7 @@ header{padding:14px}.school-switch{width:100%}
 </main>
 <footer>Caswari Teacher</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 "use strict";
 
@@ -304,6 +342,19 @@ function normalizeClass(c){
   };
 }
 
+function normalizeStudent(st){
+  st=st || {};
+  return {
+    id:String(st.id || uid()),
+    name:String(st.name || st.studentName || ""),
+    nis:String(st.nis || ""),
+    nisn:String(st.nisn || ""),
+    grade:String(st.grade || st.tingkat || ""),
+    group:String(st.group || st.rombel || ""),
+    createdAt:st.createdAt || new Date().toISOString()
+  };
+}
+
 function normalizeSchool(s){
   s=s || {};
   return {
@@ -316,7 +367,8 @@ function normalizeSchool(s){
     principal:String(s.principal || s.headmaster || ""),
     year:String(s.year || s.academicYear || "2026/2027"),
     semester:String(s.semester || "Ganjil"),
-    classes:Array.isArray(s.classes) ? s.classes.map(normalizeClass) : []
+    classes:Array.isArray(s.classes) ? s.classes.map(normalizeClass) : [],
+    students:Array.isArray(s.students) ? s.students.map(normalizeStudent) : []
   };
 }
 
@@ -372,6 +424,7 @@ function showPage(id){
   const btn=document.querySelector('nav button[data-page="'+id+'"]');
   if(btn) btn.classList.add("active");
   if(id==="classes") renderClasses();
+  if(id==="students") renderStudents();
   if(id==="schools") renderSchools();
 }
 
@@ -379,6 +432,7 @@ function renderAll(){
   renderSchoolSelector();
   renderSchools();
   renderClasses();
+  renderStudents();
   renderHome();
   renderStorage();
 }
@@ -703,6 +757,171 @@ async function deleteClass(id){
   await saveApp();
 }
 
+function classLabel(c){
+  return (c.grade || "") + " " + (c.group || "");
+}
+
+function renderStudents(){
+  const school=activeSchool();
+  const notice=document.getElementById("studentSchoolNotice");
+  const classSelect=document.getElementById("studentClass");
+  const filter=document.getElementById("studentFilterClass");
+  const list=document.getElementById("studentList");
+  if(!school){
+    notice.textContent="Belum ada sekolah aktif. Tambahkan atau pilih sekolah terlebih dahulu.";
+    classSelect.innerHTML='<option value="">Pilih sekolah dahulu</option>';
+    filter.innerHTML='<option value="">Semua kelas</option>';
+    list.innerHTML='<div class="empty">Belum ada sekolah aktif.</div>';
+    return;
+  }
+  school.students=Array.isArray(school.students)?school.students.map(normalizeStudent):[];
+  const classes=school.classes.filter(c=>!c.archived);
+  notice.textContent="Sekolah aktif: "+school.name+" · "+school.level;
+  const oldClass=classSelect.value;
+  classSelect.innerHTML=classes.length
+    ? classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(classLabel(c))+'</option>').join("")
+    : '<option value="">Belum ada kelas aktif</option>';
+  if(classes.some(c=>c.id===oldClass)) classSelect.value=oldClass;
+  const oldFilter=filter.value;
+  filter.innerHTML='<option value="">Semua kelas</option>'+classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(classLabel(c))+'</option>').join("");
+  if(classes.some(c=>c.id===oldFilter)) filter.value=oldFilter;
+
+  const query=(document.getElementById("studentSearch").value || "").trim().toLowerCase();
+  const selectedFilter=filter.value;
+  let rows=school.students.filter(st=>{
+    const hay=(st.name+" "+st.nis+" "+st.nisn).toLowerCase();
+    const classMatch=!selectedFilter || classes.some(c=>c.id===selectedFilter && c.grade===st.grade && c.group===st.group);
+    return hay.includes(query) && classMatch;
+  }).sort((a,b)=>a.name.localeCompare(b.name,"id"));
+  list.innerHTML=rows.length
+    ? '<div class="table-wrap"><table><thead><tr><th>No.</th><th>Nama Siswa</th><th>NIS</th><th>NISN</th><th>Tingkat</th><th>Rombel</th><th>Aksi</th></tr></thead><tbody>'+rows.map((st,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+esc(st.name)+'</strong></td><td>'+esc(st.nis||"-")+'</td><td>'+esc(st.nisn||"-")+'</td><td>'+esc(st.grade)+'</td><td>'+esc(st.group)+'</td><td><button class="small light" onclick="editStudent(\''+st.id+'\')">Edit</button><button class="small danger" onclick="deleteStudent(\''+st.id+'\')">Hapus</button></td></tr>').join("")+'</tbody></table></div>'
+    : '<div class="empty">'+(school.students.length?'Tidak ada siswa yang sesuai pencarian atau filter.':'Belum ada data siswa. Tambahkan siswa atau impor dari Excel.')+'</div>';
+}
+
+function resetStudentForm(){
+  document.getElementById("studentEditId").value="";
+  document.getElementById("studentName").value="";
+  document.getElementById("studentNis").value="";
+  document.getElementById("studentNisn").value="";
+  document.getElementById("studentFormTitle").textContent="Tambah Siswa";
+  clearStatus("studentStatus");
+}
+
+async function saveStudent(){
+  try{
+    const school=activeSchool();
+    if(!school){statusMessage("studentStatus","Pilih sekolah aktif terlebih dahulu.","error");return;}
+    const name=document.getElementById("studentName").value.trim();
+    const classId=document.getElementById("studentClass").value;
+    const cls=school.classes.find(c=>c.id===classId && !c.archived);
+    if(!name){statusMessage("studentStatus","Nama siswa wajib diisi.","error");return;}
+    if(!cls){statusMessage("studentStatus","Pilih kelas dan rombel yang aktif terlebih dahulu.","error");return;}
+    const editId=document.getElementById("studentEditId").value;
+    const data={name,nis:document.getElementById("studentNis").value.trim(),nisn:document.getElementById("studentNisn").value.trim(),grade:cls.grade,group:cls.group};
+    school.students=Array.isArray(school.students)?school.students:[];
+    const duplicate=school.students.find(st=>st.id!==editId && ((data.nis && st.nis===data.nis)||(data.nisn && st.nisn===data.nisn)));
+    if(duplicate && !confirm("NIS atau NISN tersebut sudah digunakan oleh siswa "+duplicate.name+". Tetap simpan?")) return;
+    if(editId){
+      const st=school.students.find(x=>x.id===editId);
+      if(!st) throw new Error("Data siswa tidak ditemukan.");
+      Object.assign(st,data);
+    }else{
+      school.students.push({id:uid(),...data,createdAt:new Date().toISOString()});
+    }
+    const ok=await saveApp();
+    if(ok){resetStudentForm();statusMessage("studentStatus","Data siswa berhasil disimpan.","ok");renderStudents();}
+  }catch(error){console.error(error);statusMessage("studentStatus","Gagal menyimpan siswa: "+error.message,"error");}
+}
+
+function editStudent(id){
+  const school=activeSchool();
+  const st=school && school.students.find(x=>x.id===id);
+  if(!st) return;
+  document.getElementById("studentEditId").value=st.id;
+  document.getElementById("studentName").value=st.name;
+  document.getElementById("studentNis").value=st.nis;
+  document.getElementById("studentNisn").value=st.nisn;
+  const cls=school.classes.find(c=>!c.archived && c.grade===st.grade && c.group===st.group);
+  document.getElementById("studentClass").value=cls?cls.id:"";
+  document.getElementById("studentFormTitle").textContent="Edit Siswa";
+  clearStatus("studentStatus");
+  document.getElementById("studentName").focus();
+}
+
+async function deleteStudent(id){
+  const school=activeSchool();
+  const st=school && school.students.find(x=>x.id===id);
+  if(!st || !confirm('Hapus data siswa "'+st.name+'"?')) return;
+  school.students=school.students.filter(x=>x.id!==id);
+  await saveApp();
+}
+
+function downloadStudentTemplate(){
+  const rows=[
+    ["Nama Siswa","NIS","NISN","Tingkat","Rombel"],
+    ["Ahmad","001","1234567890","Kelas 1","A"],
+    ["Fatimah","002","1234567891","Kelas 1","B"]
+  ];
+  if(window.XLSX){
+    const wb=XLSX.utils.book_new();
+    const ws=XLSX.utils.aoa_to_sheet(rows);
+    XLSX.utils.book_append_sheet(wb,ws,"Data Siswa");
+    XLSX.writeFile(wb,"Format_Impor_Data_Siswa_Caswari_Teacher.xlsx");
+  }else{
+    const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+    const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"});
+    const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="Format_Impor_Data_Siswa_Caswari_Teacher.csv";a.click();URL.revokeObjectURL(url);
+  }
+}
+
+function normalizeHeader(value){return String(value||"").toLowerCase().replace(/[\s_\-./]/g,"").replace(/[^a-z0-9]/g,"");}
+function normalizeGrade(value){
+  const v=String(value||"").trim().toLowerCase();
+  if(v.startsWith("kelompok")) return v.replace(/\s+/g," ").replace(/^kelompok/,"Kelompok");
+  const n=v.match(/\d+/);
+  return n ? "Kelas "+Number(n[0]) : String(value||"").trim();
+}
+
+async function importStudents(){
+  try{
+    const school=activeSchool();
+    const file=document.getElementById("studentImportFile").files[0];
+    if(!school){statusMessage("importStatus","Pilih sekolah aktif terlebih dahulu.","error");return;}
+    if(!file){statusMessage("importStatus","Pilih file Excel atau CSV terlebih dahulu.","error");return;}
+    let rows=[];
+    const ext=file.name.split(".").pop().toLowerCase();
+    if(ext==="csv"){
+      const text=await file.text();
+      const lines=text.replace(/^\ufeff/,"").split(/\r?\n/).filter(x=>x.trim());
+      rows=lines.map(line=>{const out=[];let cur="",quoted=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'&&line[i+1]==='"'&&quoted){cur+='"';i++;}else if(ch==='"'){quoted=!quoted;}else if(ch===','&&!quoted){out.push(cur);cur="";}else cur+=ch;}out.push(cur);return out;});
+    }else{
+      if(!window.XLSX) throw new Error("Pembaca Excel belum tersedia. Pastikan perangkat terhubung ke internet, lalu muat ulang aplikasi.");
+      const buf=await file.arrayBuffer();const wb=XLSX.read(buf,{type:"array"});const ws=wb.Sheets[wb.SheetNames[0]];rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:""});
+    }
+    if(rows.length<2) throw new Error("File belum berisi baris data siswa.");
+    const headers=rows[0].map(normalizeHeader);
+    const findCol=(names)=>headers.findIndex(h=>names.includes(h));
+    const ix={name:findCol(["namasiswa","nama"]),nis:findCol(["nis"]),nisn:findCol(["nisn"]),grade:findCol(["tingkat","kelas"]),group:findCol(["rombel","namarombel"]) };
+    if(ix.name<0||ix.grade<0||ix.group<0) throw new Error("Kolom wajib belum lengkap. Gunakan format: Nama Siswa, NIS, NISN, Tingkat, Rombel.");
+    const classes=school.classes.filter(c=>!c.archived);
+    const incoming=[];const errors=[];
+    rows.slice(1).forEach((r,i)=>{
+      if(!r.some(v=>String(v).trim())) return;
+      const name=String(r[ix.name]||"").trim();const grade=normalizeGrade(r[ix.grade]);const group=String(r[ix.group]||"").trim().toUpperCase();
+      if(!name||!grade||!group){errors.push("Baris "+(i+2)+": nama, tingkat, atau rombel kosong.");return;}
+      const cls=classes.find(c=>c.grade.toLowerCase()===grade.toLowerCase() && c.group.toUpperCase()===group);
+      if(!cls){errors.push("Baris "+(i+2)+": kelas "+grade+" "+group+" belum tersedia pada Data Kelas.");return;}
+      incoming.push({id:uid(),name,nis:ix.nis>=0?String(r[ix.nis]||"").trim():"",nisn:ix.nisn>=0?String(r[ix.nisn]||"").trim():"",grade:cls.grade,group:cls.group,createdAt:new Date().toISOString()});
+    });
+    if(!incoming.length) throw new Error(errors.slice(0,4).join(" ")||"Tidak ada baris siswa yang dapat diimpor.");
+    if(errors.length && !confirm("Ada "+errors.length+" baris yang dilewati. Impor "+incoming.length+" siswa yang valid?\n\n"+errors.slice(0,5).join("\n"))) return;
+    school.students=Array.isArray(school.students)?school.students:[];
+    school.students.push(...incoming);
+    const ok=await saveApp();
+    if(ok){document.getElementById("studentImportFile").value="";statusMessage("importStatus",incoming.length+" siswa berhasil diimpor."+(errors.length?" "+errors.length+" baris dilewati.":""),"ok");renderStudents();}
+  }catch(error){console.error(error);statusMessage("importStatus","Impor gagal: "+error.message,"error");}
+}
+
 function fillTeacherForm(){
   const t=app.teacher || {};
   document.getElementById("teacherName").value=t.name || "";
@@ -732,7 +951,7 @@ function downloadBackup(){
     const backupData=saved ? JSON.parse(saved) : app;
     const backup={
       application:"Caswari Teacher",
-      formatVersion:3,
+      formatVersion:4,
       exportedAt:new Date().toISOString(),
       data:backupData
     };
