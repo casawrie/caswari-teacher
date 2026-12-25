@@ -8,104 +8,60 @@
 <title>Caswari Teacher</title>
 <style>
 :root{
-  --green:#344B43;
-  --green2:#263A33;
-  --gold:#E8C978;
-  --cream:#F5F2E9;
-  --white:#fff;
-  --ink:#27332E;
-  --muted:#77817B;
-  --line:#E4E7E2;
-  --red:#B94B4B;
+--green:#344B43;--dark:#263A33;--gold:#E8C978;
+--cream:#F5F2E9;--white:#fff;--ink:#27332E;
+--muted:#77817B;--line:#E4E7E2;--red:#B94B4B;
 }
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--cream);color:var(--ink);
-  font-family:Arial,sans-serif;font-size:14px;
-}
-header{
-  background:var(--green);color:white;padding:18px 20px;
-  display:flex;align-items:center;justify-content:space-between;
-  gap:15px;flex-wrap:wrap;
-}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,sans-serif;font-size:14px}
+header{background:var(--green);color:white;padding:17px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px}
-.logo{
-  width:43px;height:43px;border:2px solid var(--gold);
-  border-radius:12px;display:flex;align-items:center;
-  justify-content:center;font-weight:bold;font-size:20px;
-}
+.logo{width:43px;height:43px;border:2px solid var(--gold);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold}
 .logo span{color:var(--gold)}
-.brand h1{font-size:19px;margin:0}
+.brand h1{font-size:19px;margin:0 0 4px}
 .brand small{color:#D9E0DA}
-.school-switch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-select,input,textarea,button{
-  font:inherit;border-radius:8px;
-}
-select,input,textarea{
-  border:1px solid var(--line);padding:11px;
-  background:white;color:var(--ink);width:100%;
-}
-button{
-  border:0;padding:11px 15px;cursor:pointer;
-  background:var(--green);color:white;font-weight:600;
-}
+.school-switch{display:flex;gap:8px;align-items:center}
+nav{background:var(--dark);display:flex;gap:5px;padding:8px 12px;overflow-x:auto}
+nav button{background:transparent;color:#E6EAE6;white-space:nowrap}
+nav button.active{background:var(--gold);color:var(--dark)}
+button,input,select,textarea{font:inherit;border-radius:8px}
+button{border:0;padding:11px 15px;cursor:pointer;background:var(--green);color:white;font-weight:600}
 button:hover{opacity:.9}
-button.gold{background:var(--gold);color:#29342E}
+button.gold{background:var(--gold);color:var(--dark)}
 button.light{background:#E9EEE9;color:var(--green)}
 button.danger{background:var(--red)}
-button.small{padding:7px 10px;font-size:12px}
-nav{
-  background:var(--green2);display:flex;gap:5px;
-  padding:8px 12px;overflow-x:auto;
-}
-nav button{
-  white-space:nowrap;background:transparent;color:#E6EAE6;
-  padding:10px 14px;
-}
-nav button.active{background:var(--gold);color:var(--green2)}
+button.small{padding:7px 10px;font-size:12px;margin:2px}
+input,select,textarea{border:1px solid var(--line);padding:11px;background:white;color:var(--ink);width:100%}
 main{max-width:1100px;margin:auto;padding:20px}
 .page{display:none}
 .page.active{display:block}
 h2{font-size:21px;margin:0 0 8px;color:var(--green)}
 h3{font-size:16px;margin:0 0 13px;color:var(--green)}
-.sub{color:var(--muted);margin:0 0 20px;line-height:1.5}
-.card{
-  background:white;border:1px solid var(--line);
-  border-radius:13px;padding:18px;margin-bottom:16px;
-}
-.grid{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:14px;
-}
+.sub{color:var(--muted);margin:0 0 18px;line-height:1.5}
+.card{background:white;border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .field{display:flex;flex-direction:column;gap:6px}
 .field label{font-weight:600;font-size:13px}
 .full{grid-column:1/-1}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.stat{
-  background:white;border:1px solid var(--line);
-  border-radius:12px;padding:17px;
-}
-.stat strong{display:block;font-size:23px;color:var(--green);margin-top:7px}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-table{width:100%;border-collapse:collapse}
-th,td{padding:11px 9px;text-align:left;border-bottom:1px solid var(--line)}
-th{background:#F1F4F0;color:var(--green)}
-.table-wrap{overflow-x:auto}
-.empty{padding:20px;text-align:center;color:var(--muted)}
-.notice{
-  background:#F8F1D9;border:1px solid #E9D99D;
-  border-radius:9px;padding:12px;margin-bottom:15px;line-height:1.5;
-}
+.stat{background:white;border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat strong{display:block;font-size:22px;color:var(--green);margin-top:7px}
+.notice{background:#F8F1D9;border:1px solid #E9D99D;border-radius:9px;padding:12px;margin-bottom:15px;line-height:1.5}
 .school-title{font-size:18px;font-weight:bold;color:var(--green)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:11px 9px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:#F1F4F0;color:var(--green)}
+.empty{padding:20px;text-align:center;color:var(--muted)}
 footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
-.hidden{display:none!important}
+.status{padding:10px;border-radius:8px;margin-top:12px;display:none;line-height:1.5}
+.status.ok{display:block;background:#E8F4E9;color:#245C35}
+.status.error{display:block;background:#FBEAEA;color:#922E2E}
 @media(max-width:650px){
-  main{padding:13px}
-  .grid,.stat-grid{grid-template-columns:1fr}
-  header{padding:14px}
-  .school-switch{width:100%}
-  .school-switch select{flex:1;min-width:150px}
-  .card{padding:14px}
+main{padding:13px}.grid,.stat-grid{grid-template-columns:1fr}
+header{padding:14px}.school-switch{width:100%}
+.school-switch select{flex:1;min-width:120px}.card{padding:14px}
 }
 </style>
 </head>
@@ -136,8 +92,7 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
 
 <section id="home" class="page active">
   <h2>Beranda</h2>
-  <p class="sub">Ringkasan profil guru dan sekolah yang sedang digunakan.</p>
-
+  <p class="sub">Ringkasan profil guru dan sekolah aktif.</p>
   <div class="card">
     <div class="school-title" id="homeSchool">Belum ada sekolah</div>
     <p id="homeLevel" class="sub">Tambahkan identitas sekolah untuk memulai.</p>
@@ -147,33 +102,27 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
       <div class="stat">Tahun ajaran<strong id="statYear">-</strong></div>
     </div>
   </div>
-
   <div class="card">
     <h3>Profil Guru</h3>
     <div id="homeTeacher">Profil guru belum diisi.</div>
-    <div class="actions">
-      <button onclick="showPage('settings')">Lengkapi Profil Guru</button>
-    </div>
+    <div class="actions"><button onclick="showPage('settings')">Lengkapi Profil Guru</button></div>
   </div>
-
   <div class="notice">
-    Data disimpan pada perangkat dan browser ini. Data tidak otomatis
-    tersinkron ke perangkat lain atau ke sekolah lain. Lakukan backup
-    secara berkala untuk menjaga keamanan data.
+    Data disimpan secara lokal pada browser dan perangkat ini. Data tidak otomatis tersinkron ke perangkat lain.
+    Lakukan backup secara berkala.
   </div>
 </section>
 
 <section id="schools" class="page">
   <h2>Kelola Sekolah</h2>
-  <p class="sub">Tambahkan sekolah tempat Anda mengajar. Setiap sekolah mempunyai ruang data sendiri.</p>
-
+  <p class="sub">Setiap sekolah mempunyai ruang data sendiri.</p>
   <div class="card">
     <h3 id="schoolFormTitle">Tambah Sekolah</h3>
     <input type="hidden" id="schoolEditId">
     <div class="grid">
       <div class="field full">
         <label>Nama Sekolah</label>
-        <input id="schoolName" placeholder="Contoh: SD/MI ...">
+        <input id="schoolName" placeholder="Nama sekolah">
       </div>
       <div class="field">
         <label>NPSN (opsional)</label>
@@ -191,12 +140,12 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
         </select>
       </div>
       <div class="field full">
-        <label>Alamat Sekolah (opsional)</label>
+        <label>Alamat Sekolah</label>
         <textarea id="schoolAddress" rows="2"></textarea>
       </div>
       <div class="field">
         <label>Nama Kepala Sekolah</label>
-        <input id="schoolPrincipal" placeholder="Nama kepala sekolah">
+        <input id="schoolPrincipal">
       </div>
       <div class="field">
         <label>Tahun Ajaran</label>
@@ -214,8 +163,8 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
       <button onclick="saveSchool()">Simpan Sekolah</button>
       <button class="light" onclick="resetSchoolForm()">Batal</button>
     </div>
+    <div id="schoolStatus" class="status"></div>
   </div>
-
   <div class="card">
     <h3>Daftar Sekolah</h3>
     <div id="schoolList"></div>
@@ -225,7 +174,6 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
 <section id="classes" class="page">
   <h2>Data Kelas</h2>
   <p class="sub">Data kelas hanya tersimpan pada sekolah yang sedang dipilih.</p>
-
   <div class="card">
     <div class="notice" id="classSchoolNotice">Pilih atau tambahkan sekolah terlebih dahulu.</div>
     <h3 id="classFormTitle">Tambah Kelas</h3>
@@ -240,21 +188,20 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
         <input id="classGroup" placeholder="Contoh: A, B, C">
       </div>
       <div class="field full">
-        <label>Keterangan (opsional)</label>
-        <input id="classNote" placeholder="Contoh: Wali kelas ...">
+        <label>Nama Wali Kelas / Keterangan</label>
+        <input id="classNote" placeholder="Contoh: Nama wali kelas">
       </div>
     </div>
     <div class="actions">
       <button onclick="saveClass()">Simpan Kelas</button>
       <button class="light" onclick="resetClassForm()">Batal</button>
     </div>
+    <div id="classStatus" class="status"></div>
   </div>
-
   <div class="card">
     <h3>Daftar Kelas Aktif</h3>
     <div id="classList"></div>
   </div>
-
   <div class="card">
     <h3>Kelas Diarsipkan</h3>
     <div id="archivedClassList"></div>
@@ -263,8 +210,7 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
 
 <section id="settings" class="page">
   <h2>Pengaturan</h2>
-  <p class="sub">Profil guru, penyimpanan, dan pencadangan data aplikasi.</p>
-
+  <p class="sub">Profil guru, penyimpanan, dan pencadangan data.</p>
   <div class="card">
     <h3>Profil Guru</h3>
     <div class="grid">
@@ -285,30 +231,24 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
         <input id="teacherEmail" type="email">
       </div>
     </div>
-    <div class="actions">
-      <button onclick="saveTeacher()">Simpan Profil Guru</button>
-    </div>
+    <div class="actions"><button onclick="saveTeacher()">Simpan Profil Guru</button></div>
+    <div id="teacherStatus" class="status"></div>
   </div>
-
   <div class="card">
     <h3>Backup dan Pemulihan</h3>
-    <p class="sub">Backup mencakup profil guru, seluruh sekolah, dan data kelas.</p>
-    <div class="actions">
-      <button onclick="downloadBackup()">Unduh Backup JSON</button>
-    </div>
+    <p class="sub">Backup mencakup profil guru, seluruh sekolah, dan seluruh data kelas.</p>
+    <div class="actions"><button onclick="downloadBackup()">Unduh Backup JSON</button></div>
     <div class="field" style="margin-top:15px">
       <label>Pulihkan dari file backup JSON</label>
       <input type="file" id="restoreFile" accept=".json,application/json">
     </div>
-    <div class="actions">
-      <button class="light" onclick="restoreBackup()">Pulihkan Backup</button>
-    </div>
+    <div class="actions"><button class="light" onclick="restoreBackup()">Pulihkan Backup</button></div>
     <p class="sub" style="margin-top:12px">
       Pemulihan akan mengganti data aplikasi saat ini dengan isi file backup.
       Unduh backup terbaru sebelum melakukan pemulihan.
     </p>
+    <div id="backupStatus" class="status"></div>
   </div>
-
   <div class="card">
     <h3>Informasi Penyimpanan</h3>
     <p id="storageInfo">Memeriksa penyimpanan...</p>
@@ -316,9 +256,11 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
 </section>
 
 </main>
-<footer>Caswari Teacher · Data tersimpan secara lokal pada perangkat</footer>
+<footer>Caswari Teacher</footer>
 
 <script>
+"use strict";
+
 const DB_NAME = "CaswariTeacherDB";
 const DB_VERSION = 1;
 const STORE = "applicationData";
@@ -335,93 +277,142 @@ function uid(){
     Math.random().toString(36).slice(2,9);
 }
 
+function esc(value){
+  return String(value ?? "").replace(/[&<>"']/g,ch=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[ch]);
+}
+
+function statusMessage(id,message,type){
+  const el=document.getElementById(id);
+  el.textContent=message;
+  el.className="status "+type;
+}
+
+function clearStatus(id){
+  const el=document.getElementById(id);
+  el.textContent="";
+  el.className="status";
+}
+
 function openDatabase(){
   return new Promise((resolve,reject)=>{
-    const request = indexedDB.open(DB_NAME,DB_VERSION);
-    request.onupgradeneeded = ()=>{
-      const database = request.result;
+    if(!window.indexedDB){
+      reject(new Error("Browser ini tidak mendukung IndexedDB."));
+      return;
+    }
+    const request=indexedDB.open(DB_NAME,DB_VERSION);
+    request.onupgradeneeded=()=>{
+      const database=request.result;
       if(!database.objectStoreNames.contains(STORE)){
         database.createObjectStore(STORE,{keyPath:"key"});
       }
     };
-    request.onsuccess = ()=>resolve(request.result);
-    request.onerror = ()=>reject(request.error);
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error || new Error("Database gagal dibuka."));
+    request.onblocked=()=>reject(new Error("Database sedang digunakan tab lain. Tutup tab aplikasi lain lalu coba lagi."));
   });
 }
 
 function readKey(key){
   return new Promise((resolve,reject)=>{
-    const tx = db.transaction(STORE,"readonly");
-    const request = tx.objectStore(STORE).get(key);
-    request.onsuccess = ()=>resolve(request.result ? request.result.value : null);
-    request.onerror = ()=>reject(request.error);
+    const tx=db.transaction(STORE,"readonly");
+    const req=tx.objectStore(STORE).get(key);
+    req.onsuccess=()=>resolve(req.result ? req.result.value : null);
+    req.onerror=()=>reject(req.error);
   });
 }
 
 function writeKey(key,value){
   return new Promise((resolve,reject)=>{
-    const tx = db.transaction(STORE,"readwrite");
+    const tx=db.transaction(STORE,"readwrite");
     tx.objectStore(STORE).put({key,value});
-    tx.oncomplete = ()=>resolve();
-    tx.onerror = ()=>reject(tx.error);
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error || new Error("Gagal menyimpan data."));
+    tx.onabort=()=>reject(tx.error || new Error("Penyimpanan dibatalkan."));
   });
 }
 
-async function saveApp(){
-  await writeKey("caswariTeacherState",app);
-  renderAll();
+function normalizeClass(c){
+  c=c || {};
+  return {
+    id:String(c.id || uid()),
+    grade:String(c.grade || c.level || c.tingkat || ""),
+    group:String(c.group || c.rombel || c.name || c.className || ""),
+    note:String(c.note || c.teacher || c.waliKelas || c.homeroomTeacher || ""),
+    archived:Boolean(c.archived),
+    createdAt:c.createdAt || new Date().toISOString()
+  };
+}
+
+function normalizeSchool(s){
+  s=s || {};
+  return {
+    ...s,
+    id:String(s.id || uid()),
+    name:String(s.name || s.schoolName || ""),
+    npsn:String(s.npsn || ""),
+    level:String(s.level || s.schoolLevel || ""),
+    address:String(s.address || ""),
+    principal:String(s.principal || s.headmaster || ""),
+    year:String(s.year || s.academicYear || "2026/2027"),
+    semester:String(s.semester || "Ganjil"),
+    classes:Array.isArray(s.classes) ? s.classes.map(normalizeClass) : []
+  };
 }
 
 async function loadApp(){
-  db = await openDatabase();
-  let saved = await readKey("caswariTeacherState");
+  db=await openDatabase();
+
+  let saved=await readKey("caswariTeacherState");
 
   if(saved && Array.isArray(saved.schools)){
-    app = saved;
+    app={
+      teacher:saved.teacher || {name:"",number:"",phone:"",email:""},
+      schools:saved.schools.map(normalizeSchool),
+      activeSchoolId:saved.activeSchoolId || null
+    };
   }else{
-    // Migrasi data dari fondasi versi sebelumnya.
-    const oldTeacher = await readKey("teacher");
-    const oldSchool = await readKey("school");
-    const oldPeriod = await readKey("period");
-    const oldClasses = await readKey("classes");
+    // Membaca data dari versi awal jika tersedia.
+    const oldTeacher=await readKey("teacher");
+    const oldSchool=await readKey("school");
+    const oldPeriod=await readKey("period");
+    const oldClasses=await readKey("classes");
 
-    app.teacher = oldTeacher || app.teacher;
+    if(oldTeacher) app.teacher=oldTeacher;
 
     if(oldSchool && (oldSchool.name || oldSchool.schoolName)){
-      const migratedSchool = {
-        id:uid(),
-        name:oldSchool.name || oldSchool.schoolName || "",
-        npsn:oldSchool.npsn || "",
-        level:oldSchool.level || oldSchool.schoolLevel || "",
-        address:oldSchool.address || "",
-        principal:oldSchool.principal || oldSchool.headmaster || "",
-        year:(oldPeriod && (oldPeriod.year || oldPeriod.academicYear)) || "2026/2027",
-        semester:(oldPeriod && oldPeriod.semester) || "Ganjil",
-        classes:Array.isArray(oldClasses) ? oldClasses : [],
-        createdAt:new Date().toISOString()
-      };
-      app.schools = [migratedSchool];
-      app.activeSchoolId = migratedSchool.id;
+      const school=normalizeSchool({
+        ...oldSchool,
+        year:oldPeriod?.year || oldPeriod?.academicYear || "2026/2027",
+        semester:oldPeriod?.semester || "Ganjil",
+        classes:Array.isArray(oldClasses) ? oldClasses : []
+      });
+      app.schools=[school];
+      app.activeSchoolId=school.id;
     }
-
     await writeKey("caswariTeacherState",app);
   }
 
-  // Menyesuaikan struktur data agar tetap dapat dibaca.
-  app.schools = app.schools.map(s=>({
-    ...s,
-    classes:Array.isArray(s.classes) ? s.classes : [],
-    year:s.year || "2026/2027",
-    semester:s.semester || "Ganjil"
-  }));
-
   if(!app.schools.some(s=>s.id===app.activeSchoolId)){
-    app.activeSchoolId = app.schools.length ? app.schools[0].id : null;
+    app.activeSchoolId=app.schools.length ? app.schools[0].id : null;
   }
 
   await writeKey("caswariTeacherState",app);
   fillTeacherForm();
   renderAll();
+}
+
+async function saveApp(){
+  try{
+    await writeKey("caswariTeacherState",app);
+    renderAll();
+    return true;
+  }catch(error){
+    console.error(error);
+    alert("Gagal menyimpan data: "+error.message);
+    return false;
+  }
 }
 
 function activeSchool(){
@@ -432,8 +423,8 @@ function showPage(id){
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
   document.getElementById(id).classList.add("active");
-  const navButton = document.querySelector('nav button[data-page="'+id+'"]');
-  if(navButton) navButton.classList.add("active");
+  const btn=document.querySelector('nav button[data-page="'+id+'"]');
+  if(btn) btn.classList.add("active");
   if(id==="classes") renderClasses();
   if(id==="schools") renderSchools();
 }
@@ -447,56 +438,55 @@ function renderAll(){
 }
 
 function renderSchoolSelector(){
-  const select = document.getElementById("activeSchoolSelect");
-  select.innerHTML = "";
+  const select=document.getElementById("activeSchoolSelect");
+  select.innerHTML="";
 
   if(!app.schools.length){
-    select.innerHTML = '<option value="">Belum ada sekolah</option>';
-    select.disabled = true;
+    select.innerHTML='<option value="">Belum ada sekolah</option>';
+    select.disabled=true;
   }else{
-    select.disabled = false;
+    select.disabled=false;
     app.schools.forEach(s=>{
-      const option = document.createElement("option");
-      option.value = s.id;
-      option.textContent = s.name || "Sekolah tanpa nama";
+      const option=document.createElement("option");
+      option.value=s.id;
+      option.textContent=s.name || "Sekolah tanpa nama";
       select.appendChild(option);
     });
-    select.value = app.activeSchoolId;
+    select.value=app.activeSchoolId || "";
   }
 
-  select.onchange = async ()=>{
-    app.activeSchoolId = select.value;
+  select.onchange=async()=>{
+    app.activeSchoolId=select.value || null;
     resetClassForm();
     await saveApp();
   };
 }
 
 function renderHome(){
-  const school = activeSchool();
-  document.getElementById("statSchools").textContent = app.schools.length;
-  document.getElementById("statClasses").textContent = school
-    ? school.classes.filter(c=>!c.archived).length : 0;
-  document.getElementById("statYear").textContent = school ? school.year : "-";
-  document.getElementById("homeSchool").textContent =
-    school ? school.name : "Belum ada sekolah";
-  document.getElementById("homeLevel").textContent = school
-    ? (school.level || "Jenjang belum diisi") + " · " +
-      school.year + " · Semester " + school.semester
+  const s=activeSchool();
+  document.getElementById("statSchools").textContent=app.schools.length;
+  document.getElementById("statClasses").textContent=s
+    ? s.classes.filter(c=>!c.archived).length : 0;
+  document.getElementById("statYear").textContent=s ? s.year : "-";
+  document.getElementById("homeSchool").textContent=s ? s.name : "Belum ada sekolah";
+  document.getElementById("homeLevel").textContent=s
+    ? s.level+" · "+s.year+" · Semester "+s.semester
     : "Tambahkan identitas sekolah untuk memulai.";
 
-  const t = app.teacher;
-  document.getElementById("homeTeacher").textContent =
-    t.name ? t.name + (t.number ? " · " + t.number : "") : "Profil guru belum diisi.";
+  const t=app.teacher || {};
+  document.getElementById("homeTeacher").textContent=t.name
+    ? t.name+(t.number ? " · "+t.number : "")
+    : "Profil guru belum diisi.";
 }
 
 function renderSchools(){
-  const target = document.getElementById("schoolList");
+  const target=document.getElementById("schoolList");
   if(!app.schools.length){
-    target.innerHTML = '<div class="empty">Belum ada sekolah. Silakan tambahkan sekolah pertama.</div>';
+    target.innerHTML='<div class="empty">Belum ada sekolah. Silakan tambahkan sekolah pertama.</div>';
     return;
   }
 
-  target.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Nama Sekolah</th><th>Jenjang</th><th>Tahun Ajaran</th><th>Aksi</th></tr></thead><tbody>' +
+  target.innerHTML='<div class="table-wrap"><table><thead><tr><th>Nama Sekolah</th><th>Jenjang</th><th>Tahun Ajaran</th><th>Aksi</th></tr></thead><tbody>'+
     app.schools.map(s=>`
       <tr>
         <td><strong>${esc(s.name)}</strong>${s.id===app.activeSchoolId?' <small>(Aktif)</small>':''}</td>
@@ -507,15 +497,16 @@ function renderSchools(){
           <button class="small light" onclick="editSchool('${s.id}')">Edit</button>
           <button class="small danger" onclick="deleteSchool('${s.id}')">Hapus</button>
         </td>
-      </tr>`).join("") +
+      </tr>`).join("")+
     '</tbody></table></div>';
 }
 
 async function switchSchool(id){
-  app.activeSchoolId = id;
+  if(!app.schools.some(s=>s.id===id)) return;
+  app.activeSchoolId=id;
   resetClassForm();
-  await saveApp();
-  showPage("home");
+  const ok=await saveApp();
+  if(ok) showPage("home");
 }
 
 function resetSchoolForm(){
@@ -527,81 +518,87 @@ function resetSchoolForm(){
   document.getElementById("schoolYear").value="2026/2027";
   document.getElementById("schoolSemester").value="Ganjil";
   document.getElementById("schoolFormTitle").textContent="Tambah Sekolah";
+  clearStatus("schoolStatus");
 }
 
 function editSchool(id){
-  const s = app.schools.find(x=>x.id===id);
+  const s=app.schools.find(x=>x.id===id);
   if(!s) return;
   document.getElementById("schoolEditId").value=s.id;
-  document.getElementById("schoolName").value=s.name || "";
-  document.getElementById("schoolNpsn").value=s.npsn || "";
-  document.getElementById("schoolLevel").value=s.level || "";
-  document.getElementById("schoolAddress").value=s.address || "";
-  document.getElementById("schoolPrincipal").value=s.principal || "";
-  document.getElementById("schoolYear").value=s.year || "";
-  document.getElementById("schoolSemester").value=s.semester || "Ganjil";
+  document.getElementById("schoolName").value=s.name;
+  document.getElementById("schoolNpsn").value=s.npsn;
+  document.getElementById("schoolLevel").value=s.level;
+  document.getElementById("schoolAddress").value=s.address;
+  document.getElementById("schoolPrincipal").value=s.principal;
+  document.getElementById("schoolYear").value=s.year;
+  document.getElementById("schoolSemester").value=s.semester;
   document.getElementById("schoolFormTitle").textContent="Edit Sekolah";
   showPage("schools");
-  document.getElementById("schoolName").focus();
 }
 
 async function saveSchool(){
-  const name = document.getElementById("schoolName").value.trim();
-  const level = document.getElementById("schoolLevel").value;
-  if(!name){alert("Nama sekolah harus diisi.");return;}
-  if(!level){alert("Silakan pilih jenjang pendidikan.");return;}
+  try{
+    const name=document.getElementById("schoolName").value.trim();
+    const level=document.getElementById("schoolLevel").value;
+    if(!name){statusMessage("schoolStatus","Nama sekolah harus diisi.","error");return;}
+    if(!level){statusMessage("schoolStatus","Silakan pilih jenjang pendidikan.","error");return;}
 
-  const id = document.getElementById("schoolEditId").value;
-  const data = {
-    name,
-    npsn:document.getElementById("schoolNpsn").value.trim(),
-    level,
-    address:document.getElementById("schoolAddress").value.trim(),
-    principal:document.getElementById("schoolPrincipal").value.trim(),
-    year:document.getElementById("schoolYear").value.trim() || "2026/2027",
-    semester:document.getElementById("schoolSemester").value
-  };
+    const id=document.getElementById("schoolEditId").value;
+    const data={
+      name,
+      npsn:document.getElementById("schoolNpsn").value.trim(),
+      level,
+      address:document.getElementById("schoolAddress").value.trim(),
+      principal:document.getElementById("schoolPrincipal").value.trim(),
+      year:document.getElementById("schoolYear").value.trim() || "2026/2027",
+      semester:document.getElementById("schoolSemester").value
+    };
 
-  if(id){
-    const index = app.schools.findIndex(s=>s.id===id);
-    if(index<0) return;
-    app.schools[index] = {...app.schools[index],...data};
-  }else{
-    const school = {...data,id:uid(),classes:[],createdAt:new Date().toISOString()};
-    app.schools.push(school);
-    app.activeSchoolId = school.id;
+    if(id){
+      const index=app.schools.findIndex(s=>s.id===id);
+      if(index<0) throw new Error("Data sekolah tidak ditemukan.");
+      app.schools[index]={...app.schools[index],...data};
+    }else{
+      const school={...data,id:uid(),classes:[],createdAt:new Date().toISOString()};
+      app.schools.push(school);
+      app.activeSchoolId=school.id;
+    }
+
+    const ok=await saveApp();
+    if(ok){
+      resetSchoolForm();
+      statusMessage("schoolStatus","Data sekolah berhasil disimpan.","ok");
+    }
+  }catch(error){
+    console.error(error);
+    statusMessage("schoolStatus","Kesalahan: "+error.message,"error");
   }
-
-  resetSchoolForm();
-  await saveApp();
-  alert("Data sekolah berhasil disimpan.");
 }
 
 async function deleteSchool(id){
-  const s = app.schools.find(x=>x.id===id);
+  const s=app.schools.find(x=>x.id===id);
   if(!s) return;
-  if(!confirm('Hapus sekolah "'+s.name+'" beserta data kelas di dalamnya? Tindakan ini tidak dapat dibatalkan. Pastikan Anda sudah memiliki backup.')) return;
+  if(!confirm('Hapus sekolah "'+s.name+'" beserta seluruh data di dalamnya? Pastikan sudah memiliki backup.')) return;
 
-  app.schools = app.schools.filter(x=>x.id!==id);
+  app.schools=app.schools.filter(x=>x.id!==id);
   if(app.activeSchoolId===id){
-    app.activeSchoolId = app.schools.length ? app.schools[0].id : null;
+    app.activeSchoolId=app.schools.length ? app.schools[0].id : null;
   }
   await saveApp();
-  alert("Sekolah dan data yang berada di dalamnya telah dihapus.");
 }
 
 function gradesForLevel(level){
   if(level==="TK/RA") return ["Kelompok A","Kelompok B"];
   if(level==="SD/MI") return ["Kelas 1","Kelas 2","Kelas 3","Kelas 4","Kelas 5","Kelas 6"];
   if(level==="SMP/MTs") return ["Kelas 7","Kelas 8","Kelas 9"];
-  if(["SMA/MA","SMK/MAK"].includes(level)) return ["Kelas 10","Kelas 11","Kelas 12"];
+  if(level==="SMA/MA" || level==="SMK/MAK") return ["Kelas 10","Kelas 11","Kelas 12"];
   return [];
 }
 
 function renderClasses(){
-  const school = activeSchool();
-  const notice = document.getElementById("classSchoolNotice");
-  const gradeSelect = document.getElementById("classGrade");
+  const school=activeSchool();
+  const notice=document.getElementById("classSchoolNotice");
+  const gradeSelect=document.getElementById("classGrade");
 
   if(!school){
     notice.textContent="Belum ada sekolah aktif. Tambahkan sekolah terlebih dahulu.";
@@ -612,28 +609,40 @@ function renderClasses(){
   }
 
   notice.textContent="Sekolah aktif: "+school.name+" · "+school.level;
-  const grades = gradesForLevel(school.level);
-  const previous = gradeSelect.value;
-  gradeSelect.innerHTML = grades.map(g=>'<option value="'+g+'">'+g+'</option>').join("");
+  const grades=gradesForLevel(school.level);
+  const previous=gradeSelect.value;
+  gradeSelect.innerHTML=grades.map(g=>'<option value="'+esc(g)+'">'+esc(g)+'</option>').join("");
   if(grades.includes(previous)) gradeSelect.value=previous;
 
-  const active = school.classes.filter(c=>!c.archived);
-  const archived = school.classes.filter(c=>c.archived);
+  school.classes=school.classes.map(normalizeClass);
+  const active=school.classes.filter(c=>!c.archived);
+  const archived=school.classes.filter(c=>c.archived);
 
-  document.getElementById("classList").innerHTML = active.length
-    ? '<div class="table-wrap"><table><thead><tr><th>Tingkat</th><th>Rombel</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody>'+
-      active.map(c=>`<tr>
-        <td>${esc(c.grade)}</td><td>${esc(c.group)}</td><td>${esc(c.note||"-")}</td>
-        <td><button class="small light" onclick="editClass('${c.id}')">Edit</button>
-        <button class="small danger" onclick="archiveClass('${c.id}')">Arsipkan</button></td>
-      </tr>`).join("")+'</tbody></table></div>'
+  document.getElementById("classList").innerHTML=active.length
+    ? '<div class="table-wrap"><table><thead><tr><th>Tingkat</th><th>Rombel</th><th>Wali Kelas/Keterangan</th><th>Aksi</th></tr></thead><tbody>'+
+      active.map(c=>`
+        <tr>
+          <td>${esc(c.grade)}</td>
+          <td>${esc(c.group)}</td>
+          <td>${esc(c.note || "-")}</td>
+          <td>
+            <button class="small light" onclick="editClass('${c.id}')">Edit</button>
+            <button class="small danger" onclick="archiveClass('${c.id}')">Arsipkan</button>
+          </td>
+        </tr>`).join("")+
+      '</tbody></table></div>'
     : '<div class="empty">Belum ada kelas pada sekolah ini.</div>';
 
-  document.getElementById("archivedClassList").innerHTML = archived.length
+  document.getElementById("archivedClassList").innerHTML=archived.length
     ? '<div class="table-wrap"><table><thead><tr><th>Tingkat</th><th>Rombel</th><th>Aksi</th></tr></thead><tbody>'+
-      archived.map(c=>`<tr><td>${esc(c.grade)}</td><td>${esc(c.group)}</td>
-      <td><button class="small" onclick="restoreClass('${c.id}')">Aktifkan</button>
-      <button class="small danger" onclick="deleteClass('${c.id}')">Hapus</button></td></tr>`).join("")+
+      archived.map(c=>`
+        <tr>
+          <td>${esc(c.grade)}</td><td>${esc(c.group)}</td>
+          <td>
+            <button class="small" onclick="restoreClass('${c.id}')">Aktifkan</button>
+            <button class="small danger" onclick="deleteClass('${c.id}')">Hapus</button>
+          </td>
+        </tr>`).join("")+
       '</tbody></table></div>'
     : '<div class="empty">Tidak ada kelas yang diarsipkan.</div>';
 }
@@ -643,144 +652,197 @@ function resetClassForm(){
   document.getElementById("classGroup").value="";
   document.getElementById("classNote").value="";
   document.getElementById("classFormTitle").textContent="Tambah Kelas";
+  clearStatus("classStatus");
 }
 
 async function saveClass(){
-  const school = activeSchool();
-  if(!school){alert("Tambahkan atau pilih sekolah terlebih dahulu.");return;}
-  const grade = document.getElementById("classGrade").value;
-  const group = document.getElementById("classGroup").value.trim().toUpperCase();
-  const note = document.getElementById("classNote").value.trim();
-  const editId = document.getElementById("classEditId").value;
+  try{
+    const school=activeSchool();
+    if(!school){
+      statusMessage("classStatus","Belum ada sekolah aktif. Tambahkan atau pilih sekolah terlebih dahulu.","error");
+      return;
+    }
 
-  if(!grade){alert("Tingkat kelas belum tersedia. Periksa jenjang sekolah.");return;}
-  if(!group){alert("Nama rombel harus diisi.");return;}
+    const grade=document.getElementById("classGrade").value;
+    const group=document.getElementById("classGroup").value.trim().toUpperCase();
+    const note=document.getElementById("classNote").value.trim();
+    const editId=document.getElementById("classEditId").value;
 
-  const duplicate = school.classes.find(c=>
-    !c.archived && c.grade===grade && c.group.toUpperCase()===group && c.id!==editId
-  );
-  if(duplicate){alert("Kelas dengan tingkat dan rombel tersebut sudah ada.");return;}
+    if(!grade){
+      statusMessage("classStatus","Tingkat kelas belum tersedia. Periksa jenjang sekolah.","error");
+      return;
+    }
+    if(!group){
+      statusMessage("classStatus","Nama rombel harus diisi, misalnya A atau B.","error");
+      return;
+    }
 
-  if(editId){
-    const c = school.classes.find(x=>x.id===editId);
-    if(c) Object.assign(c,{grade,group,note});
-  }else{
-    school.classes.push({id:uid(),grade,group,note,archived:false,createdAt:new Date().toISOString()});
+    school.classes=Array.isArray(school.classes)
+      ? school.classes.map(normalizeClass) : [];
+
+    const duplicate=school.classes.find(c=>
+      !c.archived &&
+      c.grade===grade &&
+      String(c.group || "").toUpperCase()===group &&
+      c.id!==editId
+    );
+
+    if(duplicate){
+      statusMessage("classStatus","Kelas dengan tingkat dan rombel tersebut sudah ada.","error");
+      return;
+    }
+
+    if(editId){
+      const existing=school.classes.find(c=>c.id===editId);
+      if(!existing) throw new Error("Data kelas yang akan diedit tidak ditemukan.");
+      existing.grade=grade;
+      existing.group=group;
+      existing.note=note;
+    }else{
+      school.classes.push({
+        id:uid(),
+        grade,
+        group,
+        note,
+        archived:false,
+        createdAt:new Date().toISOString()
+      });
+    }
+
+    const ok=await saveApp();
+    if(ok){
+      resetClassForm();
+      statusMessage("classStatus","Data kelas berhasil disimpan.","ok");
+    }
+  }catch(error){
+    console.error(error);
+    statusMessage("classStatus","Gagal menyimpan kelas: "+error.message,"error");
   }
-
-  resetClassForm();
-  await saveApp();
-  alert("Data kelas berhasil disimpan.");
 }
 
 function editClass(id){
-  const school = activeSchool();
-  const c = school && school.classes.find(x=>x.id===id);
+  const school=activeSchool();
+  const c=school && school.classes.find(x=>x.id===id);
   if(!c) return;
+
   document.getElementById("classEditId").value=c.id;
   document.getElementById("classGrade").value=c.grade;
   document.getElementById("classGroup").value=c.group;
-  document.getElementById("classNote").value=c.note||"";
+  document.getElementById("classNote").value=c.note || "";
   document.getElementById("classFormTitle").textContent="Edit Kelas";
+  clearStatus("classStatus");
 }
 
 async function archiveClass(id){
-  const school = activeSchool();
-  const c = school && school.classes.find(x=>x.id===id);
+  const school=activeSchool();
+  const c=school && school.classes.find(x=>x.id===id);
   if(!c || !confirm("Arsipkan kelas ini?")) return;
   c.archived=true;
   await saveApp();
 }
 
 async function restoreClass(id){
-  const school = activeSchool();
-  const c = school && school.classes.find(x=>x.id===id);
+  const school=activeSchool();
+  const c=school && school.classes.find(x=>x.id===id);
   if(!c) return;
   c.archived=false;
   await saveApp();
 }
 
 async function deleteClass(id){
-  const school = activeSchool();
-  const c = school && school.classes.find(x=>x.id===id);
+  const school=activeSchool();
+  const c=school && school.classes.find(x=>x.id===id);
   if(!c || !confirm("Hapus kelas ini secara permanen?")) return;
-  school.classes = school.classes.filter(x=>x.id!==id);
+  school.classes=school.classes.filter(x=>x.id!==id);
   await saveApp();
 }
 
 function fillTeacherForm(){
-  document.getElementById("teacherName").value=app.teacher.name||"";
-  document.getElementById("teacherNumber").value=app.teacher.number||"";
-  document.getElementById("teacherPhone").value=app.teacher.phone||"";
-  document.getElementById("teacherEmail").value=app.teacher.email||"";
+  const t=app.teacher || {};
+  document.getElementById("teacherName").value=t.name || "";
+  document.getElementById("teacherNumber").value=t.number || "";
+  document.getElementById("teacherPhone").value=t.phone || "";
+  document.getElementById("teacherEmail").value=t.email || "";
 }
 
 async function saveTeacher(){
-  app.teacher = {
-    name:document.getElementById("teacherName").value.trim(),
-    number:document.getElementById("teacherNumber").value.trim(),
-    phone:document.getElementById("teacherPhone").value.trim(),
-    email:document.getElementById("teacherEmail").value.trim()
-  };
-  await saveApp();
-  alert("Profil guru berhasil disimpan.");
+  try{
+    app.teacher={
+      name:document.getElementById("teacherName").value.trim(),
+      number:document.getElementById("teacherNumber").value.trim(),
+      phone:document.getElementById("teacherPhone").value.trim(),
+      email:document.getElementById("teacherEmail").value.trim()
+    };
+    const ok=await saveApp();
+    if(ok) statusMessage("teacherStatus","Profil guru berhasil disimpan.","ok");
+  }catch(error){
+    statusMessage("teacherStatus","Gagal menyimpan profil: "+error.message,"error");
+  }
 }
 
 function downloadBackup(){
-  const backup = {
+  const backup={
     application:"Caswari Teacher",
     formatVersion:2,
     exportedAt:new Date().toISOString(),
     data:app
   };
-  const blob = new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
   a.href=url;
   a.download="CaswariTeacher-Backup-"+new Date().toISOString().slice(0,10)+".json";
   a.click();
-  URL.revokeObjectURL(url);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
 async function restoreBackup(){
-  const file = document.getElementById("restoreFile").files[0];
-  if(!file){alert("Pilih file backup JSON terlebih dahulu.");return;}
   try{
-    const content = JSON.parse(await file.text());
-    const restored = content.data || content;
-    if(!restored || !Array.isArray(restored.schools) || !restored.teacher){
-      alert("File backup tidak sesuai dengan format Caswari Teacher.");
+    const file=document.getElementById("restoreFile").files[0];
+    if(!file){
+      statusMessage("backupStatus","Pilih file backup JSON terlebih dahulu.","error");
       return;
     }
+    const content=JSON.parse(await file.text());
+    const restored=content.data || content;
+
+    if(!restored || !Array.isArray(restored.schools) || !restored.teacher){
+      statusMessage("backupStatus","Format file backup tidak sesuai.","error");
+      return;
+    }
+
     if(!confirm("Pemulihan akan mengganti seluruh data aplikasi saat ini. Lanjutkan?")) return;
-    app = restored;
+
+    app={
+      teacher:restored.teacher,
+      schools:restored.schools.map(normalizeSchool),
+      activeSchoolId:restored.activeSchoolId || null
+    };
+
     if(!app.schools.some(s=>s.id===app.activeSchoolId)){
       app.activeSchoolId=app.schools.length ? app.schools[0].id : null;
     }
+
     await writeKey("caswariTeacherState",app);
     fillTeacherForm();
     renderAll();
     document.getElementById("restoreFile").value="";
-    alert("Backup berhasil dipulihkan.");
+    statusMessage("backupStatus","Backup berhasil dipulihkan.","ok");
   }catch(error){
-    alert("File tidak dapat dibaca. Pastikan file backup benar.");
+    console.error(error);
+    statusMessage("backupStatus","Pemulihan gagal: "+error.message,"error");
   }
 }
 
 function renderStorage(){
-  document.getElementById("storageInfo").textContent =
-    "Penyimpanan menggunakan IndexedDB pada browser ini. Data tersimpan lokal dan tidak otomatis dikirim ke server.";
-}
-
-function esc(value){
-  return String(value??"").replace(/[&<>"']/g,ch=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[ch]);
+  document.getElementById("storageInfo").textContent=
+    "Menggunakan IndexedDB pada browser ini. Data tersimpan lokal dan tidak otomatis dikirim ke server.";
 }
 
 loadApp().catch(error=>{
   console.error(error);
-  alert("Aplikasi tidak dapat membuka penyimpanan. Pastikan browser mendukung IndexedDB.");
+  alert("Aplikasi gagal membuka penyimpanan: "+error.message+
+    ". Jangan hapus data browser. Silakan laporkan pesan ini.");
 });
 </script>
 </body>
