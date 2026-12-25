@@ -59,7 +59,7 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
 .status.ok{display:block;background:#E8F4E9;color:#245C35}
 .status.error{display:block;background:#FBEAEA;color:#922E2E}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}.toolbar .field{flex:1;min-width:170px}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
-.attendance-status{min-width:125px}.attendance-summary{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.attendance-summary span{background:#F1F4F0;border-radius:8px;padding:8px 11px;color:var(--green);font-weight:600}.table-wrap input,.table-wrap select{min-width:100px}
+.attendance-status{min-width:125px}.small.light{background:#E9EEE9;color:var(--green)}.attendance-summary{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.attendance-summary span{background:#F1F4F0;border-radius:8px;padding:8px 11px;color:var(--green);font-weight:600}.table-wrap input,.table-wrap select{min-width:100px}
 @media(max-width:650px){
 main{padding:13px}.grid,.stat-grid{grid-template-columns:1fr}
 header{padding:14px}.school-switch{width:100%}
@@ -317,33 +317,34 @@ header{padding:14px}.school-switch{width:100%}
 
 <section id="tasks" class="page">
   <h2>Tugas Siswa</h2>
-  <p class="sub">Buat tugas dan pantau pengumpulan setiap siswa pada sekolah yang sedang aktif.</p>
+  <p class="sub">Kelola tugas dan pantau pengumpulan siswa pada sekolah yang sedang aktif.</p>
   <div class="card">
     <div class="notice" id="taskSchoolNotice">Pilih sekolah terlebih dahulu.</div>
     <h3 id="taskFormTitle">Tambah Tugas</h3>
     <input type="hidden" id="taskEditId">
     <div class="grid">
-      <div class="field full"><label>Judul Tugas *</label><input id="taskTitle" placeholder="Contoh: Latihan soal bab 2"></div>
-      <div class="field"><label>Kelas / Rombel *</label><select id="taskClass" onchange="renderTaskRosterPreview()"></select></div>
-      <div class="field"><label>Mata Pelajaran *</label><input id="taskSubject" list="taskSubjects" placeholder="Contoh: IPAS"><datalist id="taskSubjects"></datalist></div>
-      <div class="field"><label>Tanggal Pemberian *</label><input id="taskDate" type="date"></div>
-      <div class="field"><label>Batas Pengumpulan (opsional)</label><input id="taskDueDate" type="date"></div>
+      <div class="field full"><label>Judul Tugas *</label><input id="taskTitle" placeholder="Contoh: Latihan Bab 1"></div>
+      <div class="field"><label>Mata Pelajaran *</label><input id="taskSubject" placeholder="Contoh: IPAS"></div>
+      <div class="field"><label>Kelas / Rombel *</label><select id="taskClass" onchange="renderTaskRoster()"></select></div>
       <div class="field"><label>Jenis Tugas</label><select id="taskType"><option>Tugas harian</option><option>Pekerjaan rumah</option><option>Proyek</option><option>Praktik</option><option>Lainnya</option></select></div>
-      <div class="field full"><label>Keterangan / Instruksi (opsional)</label><textarea id="taskDescription" rows="3" placeholder="Petunjuk atau uraian tugas"></textarea></div>
-      <div class="field full"><label>Catatan Guru (opsional)</label><textarea id="taskNotes" rows="2" placeholder="Catatan tambahan"></textarea></div>
+      <div class="field"><label>Tanggal Pemberian *</label><input id="taskDate" type="date"></div>
+      <div class="field"><label>Batas Pengumpulan</label><input id="taskDue" type="date"></div>
+      <div class="field full"><label>Keterangan Tugas</label><textarea id="taskDescription" rows="2" placeholder="Petunjuk atau keterangan tugas (opsional)"></textarea></div>
+      <div class="field full"><label>Catatan Guru</label><textarea id="taskNotes" rows="2" placeholder="Catatan tambahan (opsional)"></textarea></div>
     </div>
     <p class="hint" id="taskPeriodHint">Tahun ajaran dan semester mengikuti sekolah aktif.</p>
-    <div id="taskRosterPreview" class="hint"></div>
+    <div class="actions"><button onclick="renderTaskRoster()" class="light">Tampilkan Daftar Siswa</button></div>
+    <h3 style="margin-top:18px">Status dan Lampiran Siswa</h3>
+    <p class="hint">Lampiran tidak wajib. Guru dapat memotret hasil tugas, memilih foto dari galeri, atau melampirkan PDF. Foto akan diperkecil otomatis; PDF maksimal 500 KB per siswa.</p>
+    <div id="taskRoster"><div class="empty">Pilih kelas untuk menampilkan siswa.</div></div>
     <div class="actions"><button onclick="saveTask()">Simpan Tugas</button><button class="light" onclick="resetTaskForm()">Batal / Kosongkan</button></div>
     <div id="taskStatus" class="status"></div>
   </div>
   <div class="card">
-    <h3>Riwayat Tugas dan Status Siswa</h3>
+    <h3>Riwayat Tugas</h3>
     <div class="toolbar">
       <div class="field"><label>Filter kelas</label><select id="taskHistoryClass" onchange="renderTaskHistory()"><option value="">Semua kelas</option></select></div>
       <div class="field"><label>Mata pelajaran</label><input id="taskHistorySubject" oninput="renderTaskHistory()" placeholder="Cari mata pelajaran"></div>
-      <div class="field"><label>Dari tanggal</label><input id="taskFrom" type="date" onchange="renderTaskHistory()"></div>
-      <div class="field"><label>Sampai tanggal</label><input id="taskTo" type="date" onchange="renderTaskHistory()"></div>
     </div>
     <div id="taskHistory"></div>
   </div>
@@ -377,7 +378,7 @@ header{padding:14px}.school-switch{width:100%}
   </div>
   <div class="card">
     <h3>Backup dan Pemulihan</h3>
-    <p class="sub">Backup mencakup profil guru, seluruh sekolah, data kelas, data siswa, riwayat absensi, jurnal mengajar, dan tugas siswa.</p>
+    <p class="sub">Backup mencakup profil guru, seluruh sekolah, data kelas, data siswa, riwayat absensi, dan jurnal mengajar.</p>
     <div class="actions"><button onclick="downloadBackup()">Unduh Backup JSON</button></div>
     <div class="field" style="margin-top:15px">
       <label>Pulihkan dari file backup JSON</label>
@@ -477,9 +478,8 @@ function normalizeJournal(j){
 }
 
 function normalizeTask(t){
-  t=t || {};
-  const allowed=["Belum mengerjakan","Sudah mengerjakan","Terlambat","Tidak mengumpulkan"];
-  return {id:String(t.id||uid()),title:String(t.title||""),description:String(t.description||""),subject:String(t.subject||""),classId:String(t.classId||""),grade:String(t.grade||""),group:String(t.group||""),date:String(t.date||""),dueDate:String(t.dueDate||""),type:String(t.type||"Tugas harian"),notes:String(t.notes||""),schoolYear:String(t.schoolYear||""),semester:String(t.semester||""),teacher:String(t.teacher||""),records:Array.isArray(t.records)?t.records.map(r=>({studentId:String(r.studentId||""),status:allowed.includes(r.status)?r.status:"Belum mengerjakan",note:String(r.note||"")})):[],createdAt:t.createdAt||new Date().toISOString(),updatedAt:t.updatedAt||t.createdAt||new Date().toISOString()};
+  t=t||{};
+  return {id:String(t.id||uid()),title:String(t.title||""),description:String(t.description||""),subject:String(t.subject||""),classId:String(t.classId||""),grade:String(t.grade||""),group:String(t.group||""),type:String(t.type||"Tugas harian"),date:String(t.date||""),due:String(t.due||""),notes:String(t.notes||""),schoolYear:String(t.schoolYear||""),semester:String(t.semester||""),teacher:String(t.teacher||""),records:Array.isArray(t.records)?t.records.map(r=>({studentId:String(r.studentId||""),studentName:String(r.studentName||""),status:["Belum mengerjakan","Sudah mengerjakan","Terlambat","Tidak mengumpulkan"].includes(r.status)?r.status:"Belum mengerjakan",attachment:r.attachment&&typeof r.attachment.data==="string"?{name:String(r.attachment.name||"Lampiran"),type:String(r.attachment.type||""),data:r.attachment.data}:null})):[],createdAt:t.createdAt||new Date().toISOString(),updatedAt:t.updatedAt||t.createdAt||new Date().toISOString()};
 }
 
 function normalizeSchool(s){
@@ -1271,74 +1271,57 @@ function renderJournalHistory(){
   target.innerHTML='<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kelas</th><th>Mata Pelajaran</th><th>Pertemuan</th><th>Materi</th><th>Aksi</th></tr></thead><tbody>'+list.map(j=>'<tr><td>'+esc(j.date)+'</td><td>'+esc(j.grade+' '+j.group)+'</td><td>'+esc(j.subject)+'</td><td>'+j.meeting+'</td><td>'+esc(j.material)+'</td><td><button class="small light" onclick="editJournal(\''+j.id+'\')">Edit</button><button class="small danger" onclick="deleteJournal(\''+j.id+'\')">Hapus</button></td></tr>').join("")+'</tbody></table></div>';
 }
 
+let taskDraftAttachments={};
 function renderTasks(){
-  const school=activeSchool();
-  const notice=document.getElementById("taskSchoolNotice"),cls=document.getElementById("taskClass"),hist=document.getElementById("taskHistoryClass");
-  if(!school){notice.textContent="Belum ada sekolah aktif. Tambahkan atau pilih sekolah terlebih dahulu.";cls.innerHTML='<option value="">Pilih sekolah dahulu</option>';hist.innerHTML='<option value="">Semua kelas</option>';document.getElementById("taskHistory").innerHTML='<div class="empty">Pilih sekolah terlebih dahulu.</div>';document.getElementById("taskRosterPreview").textContent="";return;}
-  school.tasks=Array.isArray(school.tasks)?school.tasks.map(normalizeTask):[];
-  notice.textContent="Sekolah aktif: "+school.name+" · "+school.year+" · Semester "+school.semester;
+  const school=activeSchool(),notice=document.getElementById("taskSchoolNotice"),cls=document.getElementById("taskClass"),hist=document.getElementById("taskHistoryClass");
+  if(!school){notice.textContent="Belum ada sekolah aktif. Tambahkan atau pilih sekolah terlebih dahulu.";cls.innerHTML='<option value="">Pilih sekolah dahulu</option>';hist.innerHTML='<option value="">Semua kelas</option>';document.getElementById("taskRoster").innerHTML='<div class="empty">Pilih sekolah terlebih dahulu.</div>';document.getElementById("taskHistory").innerHTML='<div class="empty">Pilih sekolah terlebih dahulu.</div>';return;}
+  school.tasks=Array.isArray(school.tasks)?school.tasks.map(normalizeTask):[];notice.textContent="Sekolah aktif: "+school.name+" · "+school.year+" · Semester "+school.semester;
   const classes=school.classes.filter(c=>!c.archived),old=cls.value,oldHist=hist.value;
   cls.innerHTML=classes.length?classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(classLabel(c))+'</option>').join(""):'<option value="">Belum ada kelas aktif</option>';
   hist.innerHTML='<option value="">Semua kelas</option>'+classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(classLabel(c))+'</option>').join("");
   if(classes.some(c=>c.id===old))cls.value=old;if(classes.some(c=>c.id===oldHist))hist.value=oldHist;
   if(!document.getElementById("taskDate").value)document.getElementById("taskDate").value=todayISO();
-  document.getElementById("taskPeriodHint").textContent="Tahun ajaran "+school.year+" · Semester "+school.semester+" · Guru: "+(app.teacher?.name||"belum diisi");
-  const subjects=[...new Set(school.tasks.map(t=>t.subject).filter(Boolean))];document.getElementById("taskSubjects").innerHTML=subjects.map(x=>'<option value="'+esc(x)+'"></option>').join("");
-  renderTaskRosterPreview();renderTaskHistory();
+  document.getElementById("taskPeriodHint").textContent="Tahun ajaran "+school.year+" · Semester "+school.semester;
+  renderTaskRoster();renderTaskHistory();
 }
-function renderTaskRosterPreview(){
-  const school=activeSchool(),target=document.getElementById("taskRosterPreview");if(!school){target.textContent="";return;}
-  const c=school.classes.find(x=>x.id===document.getElementById("taskClass").value);if(!c){target.textContent="Pilih kelas untuk melihat jumlah siswa penerima tugas.";return;}
-  const n=school.students.filter(st=>st.grade===c.grade&&st.group===c.group).length;
-  target.textContent="Tugas akan tercatat untuk "+n+" siswa di kelas "+classLabel(c)+". Status setiap siswa dapat diubah setelah tugas disimpan.";
+function renderTaskRoster(){
+  const school=activeSchool(),target=document.getElementById("taskRoster");if(!school){target.innerHTML='<div class="empty">Pilih sekolah terlebih dahulu.</div>';return;}
+  const cls=school.classes.find(c=>c.id===document.getElementById("taskClass").value&&!c.archived);if(!cls){target.innerHTML='<div class="empty">Pilih kelas yang memiliki daftar siswa.</div>';return;}
+  const editing=(school.tasks||[]).find(t=>t.id===document.getElementById("taskEditId").value);
+  const students=school.students.filter(st=>st.grade===cls.grade&&st.group===cls.group).sort((a,b)=>a.name.localeCompare(b.name,'id'));
+  if(!students.length){target.innerHTML='<div class="empty">Belum ada siswa pada kelas ini.</div>';return;}
+  target.innerHTML='<div class="table-wrap"><table><thead><tr><th>Nama Siswa</th><th>Status</th><th>Lampiran (opsional)</th></tr></thead><tbody>'+students.map(st=>{
+    const rec=editing&&(editing.records||[]).find(r=>r.studentId===st.id);const att=(taskDraftAttachments[st.id]!==undefined?taskDraftAttachments[st.id]:(rec&&rec.attachment))||null;
+    const status=rec?rec.status:"Belum mengerjakan";
+    return '<tr><td>'+esc(st.name)+'</td><td><select data-task-status="'+esc(st.id)+'"><option '+(status==="Belum mengerjakan"?'selected':'')+'>Belum mengerjakan</option><option '+(status==="Sudah mengerjakan"?'selected':'')+'>Sudah mengerjakan</option><option '+(status==="Terlambat"?'selected':'')+'>Terlambat</option><option '+(status==="Tidak mengumpulkan"?'selected':'')+'>Tidak mengumpulkan</option></select></td><td><div style="display:flex;gap:5px;flex-wrap:wrap"><label class="small light" style="display:inline-block;padding:7px 9px;border-radius:8px;cursor:pointer">Ambil Foto<input type="file" accept="image/*" capture="environment" data-task-file="'+esc(st.id)+'" style="display:none" onchange="handleTaskAttachment(this)" /></label><label class="small light" style="display:inline-block;padding:7px 9px;border-radius:8px;cursor:pointer">Galeri<input type="file" accept="image/*" data-task-file="'+esc(st.id)+'" style="display:none" onchange="handleTaskAttachment(this)" /></label><label class="small light" style="display:inline-block;padding:7px 9px;border-radius:8px;cursor:pointer">PDF<input type="file" accept="application/pdf,.pdf" data-task-file="'+esc(st.id)+'" style="display:none" onchange="handleTaskAttachment(this)" /></label></div><div class="hint" id="task-attachment-'+esc(st.id)+'">'+(att?esc(att.name):'Belum ada lampiran')+(att?' · <button type="button" class="small danger" onclick="removeTaskAttachment(\''+esc(st.id)+'\')">Hapus</button>':'')+'</div></td></tr>';
+  }).join('')+'</tbody></table></div>';
 }
-function resetTaskForm(){
-  document.getElementById("taskEditId").value="";document.getElementById("taskFormTitle").textContent="Tambah Tugas";
-  document.getElementById("taskTitle").value="";document.getElementById("taskSubject").value="";document.getElementById("taskDate").value=todayISO();document.getElementById("taskDueDate").value="";document.getElementById("taskType").value="Tugas harian";document.getElementById("taskDescription").value="";document.getElementById("taskNotes").value="";clearStatus("taskStatus");
+function handleTaskAttachment(input){
+  const file=input.files&&input.files[0],studentId=input.dataset.taskFile;if(!file)return;
+  if(file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf')){
+    if(file.size>512*1024){alert('Ukuran PDF maksimal 500 KB.');input.value='';return;}
+    const reader=new FileReader();reader.onload=()=>{taskDraftAttachments[studentId]={name:file.name,type:'application/pdf',data:reader.result};renderTaskRoster();};reader.readAsDataURL(file);return;
+  }
+  if(!file.type.startsWith('image/')){alert('Pilih file foto atau PDF.');input.value='';return;}
+  const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,1024/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);const data=canvas.toDataURL('image/jpeg',0.58);if(data.length>420000){alert('Foto masih terlalu besar setelah diperkecil. Coba foto lain atau kurangi resolusinya.');return;}taskDraftAttachments[studentId]={name:file.name.replace(/\.[^.]+$/,'')+'.jpg',type:'image/jpeg',data};renderTaskRoster();};img.onerror=()=>alert('Foto tidak dapat dibaca.');img.src=reader.result;};reader.readAsDataURL(file);
 }
+function removeTaskAttachment(id){taskDraftAttachments[id]=null;renderTaskRoster();}
+function resetTaskForm(){document.getElementById('taskEditId').value='';document.getElementById('taskFormTitle').textContent='Tambah Tugas';document.getElementById('taskTitle').value='';document.getElementById('taskSubject').value='';document.getElementById('taskType').value='Tugas harian';document.getElementById('taskDate').value=todayISO();document.getElementById('taskDue').value='';document.getElementById('taskDescription').value='';document.getElementById('taskNotes').value='';taskDraftAttachments={};clearStatus('taskStatus');renderTaskRoster();}
 async function saveTask(){
-  const school=activeSchool();if(!school){statusMessage("taskStatus","Pilih sekolah aktif terlebih dahulu.","error");return;}
-  const cls=school.classes.find(c=>c.id===document.getElementById("taskClass").value&&!c.archived);
-  const title=document.getElementById("taskTitle").value.trim(),subject=document.getElementById("taskSubject").value.trim(),date=document.getElementById("taskDate").value,dueDate=document.getElementById("taskDueDate").value;
-  if(!cls||!title||!subject||!date){statusMessage("taskStatus","Lengkapi judul tugas, kelas, mata pelajaran, dan tanggal pemberian.","error");return;}
-  if(dueDate&&dueDate<date){statusMessage("taskStatus","Batas pengumpulan tidak boleh lebih awal dari tanggal pemberian.","error");return;}
-  school.tasks=Array.isArray(school.tasks)?school.tasks:[];const id=document.getElementById("taskEditId").value,now=new Date().toISOString();
-  const students=school.students.filter(st=>st.grade===cls.grade&&st.group===cls.group);
-  const existing=school.tasks.find(t=>t.id===id);
-  const records=existing&&existing.grade===cls.grade&&existing.group===cls.group?existing.records:students.map(st=>({studentId:st.id,status:"Belum mengerjakan",note:""}));
-  const data={title,description:document.getElementById("taskDescription").value.trim(),subject,classId:cls.id,grade:cls.grade,group:cls.group,date,dueDate,type:document.getElementById("taskType").value,notes:document.getElementById("taskNotes").value.trim(),schoolYear:school.year,semester:school.semester,teacher:app.teacher?.name||"",records,updatedAt:now};
-  if(existing)Object.assign(existing,data);else school.tasks.push({id:uid(),...data,createdAt:now});
-  if(saveApp()){statusMessage("taskStatus",id?"Tugas berhasil diperbarui.":"Tugas berhasil disimpan.","ok");resetTaskForm();renderTasks();}
+  const school=activeSchool();if(!school){statusMessage('taskStatus','Pilih sekolah aktif terlebih dahulu.','error');return;}
+  const cls=school.classes.find(c=>c.id===document.getElementById('taskClass').value&&!c.archived),title=document.getElementById('taskTitle').value.trim(),subject=document.getElementById('taskSubject').value.trim(),date=document.getElementById('taskDate').value;
+  if(!cls||!title||!subject||!date){statusMessage('taskStatus','Lengkapi judul, mata pelajaran, kelas, dan tanggal pemberian.','error');return;}
+  const students=school.students.filter(st=>st.grade===cls.grade&&st.group===cls.group).sort((a,b)=>a.name.localeCompare(b.name,'id'));
+  if(!students.length){statusMessage('taskStatus','Belum ada siswa pada kelas yang dipilih.','error');return;}
+  const id=document.getElementById('taskEditId').value,old=(school.tasks||[]).find(t=>t.id===id),records=students.map(st=>{const previous=old&&(old.records||[]).find(r=>r.studentId===st.id);const select=document.querySelector('[data-task-status="'+CSS.escape(st.id)+'"]');return {studentId:st.id,studentName:st.name,status:select?select.value:(previous?previous.status:'Belum mengerjakan'),attachment:taskDraftAttachments[st.id]!==undefined?taskDraftAttachments[st.id]:(previous?previous.attachment:null)};});
+  const now=new Date().toISOString(),data={title,description:document.getElementById('taskDescription').value.trim(),subject,classId:cls.id,grade:cls.grade,group:cls.group,type:document.getElementById('taskType').value,date,due:document.getElementById('taskDue').value,notes:document.getElementById('taskNotes').value.trim(),schoolYear:school.year,semester:school.semester,teacher:app.teacher?.name||'',records,updatedAt:now};
+  school.tasks=Array.isArray(school.tasks)?school.tasks:[];if(old)Object.assign(old,data);else school.tasks.push({id:uid(),...data,createdAt:now});
+  if(await saveApp()){statusMessage('taskStatus',id?'Tugas berhasil diperbarui.':'Tugas berhasil disimpan.','ok');resetTaskForm();renderTasks();}
 }
-function editTask(id){
-  const school=activeSchool(),t=school&&(school.tasks||[]).find(x=>x.id===id);if(!t)return;
-  document.getElementById("taskEditId").value=t.id;document.getElementById("taskFormTitle").textContent="Edit Tugas";
-  document.getElementById("taskTitle").value=t.title;document.getElementById("taskClass").value=t.classId||((school.classes.find(c=>c.grade===t.grade&&c.group===t.group)||{}).id||"");document.getElementById("taskSubject").value=t.subject;document.getElementById("taskDate").value=t.date;document.getElementById("taskDueDate").value=t.dueDate;document.getElementById("taskType").value=t.type;document.getElementById("taskDescription").value=t.description;document.getElementById("taskNotes").value=t.notes;renderTaskRosterPreview();document.getElementById("taskFormTitle").scrollIntoView({behavior:"smooth",block:"center"});
-}
-async function deleteTask(id){const school=activeSchool();if(!school||!confirm("Hapus tugas ini beserta status pengumpulan siswanya?"))return;school.tasks=(school.tasks||[]).filter(t=>t.id!==id);if(saveApp())renderTasks();}
-function updateTaskStudentStatus(taskId,studentId,status){
-  const school=activeSchool(),t=school&&(school.tasks||[]).find(x=>x.id===taskId);if(!t)return;
-  let r=t.records.find(x=>x.studentId===studentId);if(!r){r={studentId,status,note:""};t.records.push(r);}else r.status=status;
-  t.updatedAt=new Date().toISOString();saveApp();renderTaskHistory();
-}
-function updateTaskStudentNote(taskId,studentId,note){
-  const school=activeSchool(),t=school&&(school.tasks||[]).find(x=>x.id===taskId);if(!t)return;
-  let r=t.records.find(x=>x.studentId===studentId);if(!r){r={studentId,status:"Belum mengerjakan",note};t.records.push(r);}else r.note=note;
-  t.updatedAt=new Date().toISOString();saveApp();
-}
-function renderTaskHistory(){
-  const school=activeSchool(),target=document.getElementById("taskHistory");if(!school){target.innerHTML='<div class="empty">Pilih sekolah terlebih dahulu.</div>';return;}
-  const classId=document.getElementById("taskHistoryClass").value,subject=document.getElementById("taskHistorySubject").value.trim().toLowerCase(),from=document.getElementById("taskFrom").value,to=document.getElementById("taskTo").value;
-  const list=(school.tasks||[]).map(normalizeTask).filter(t=>(!classId||t.classId===classId||(t.grade===(school.classes.find(c=>c.id===classId)||{}).grade&&t.group===(school.classes.find(c=>c.id===classId)||{}).group))&&(!subject||t.subject.toLowerCase().includes(subject))&&(!from||t.date>=from)&&(!to||t.date<=to)).sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt.localeCompare(a.createdAt));
-  if(!list.length){target.innerHTML='<div class="empty">Belum ada tugas untuk filter ini.</div>';return;}
-  const statuses=["Belum mengerjakan","Sudah mengerjakan","Terlambat","Tidak mengumpulkan"];
-  target.innerHTML=list.map(t=>{
-    const students=school.students.filter(st=>st.grade===t.grade&&st.group===t.group).sort((a,b)=>a.name.localeCompare(b.name,'id'));
-    const counts={"Belum mengerjakan":0,"Sudah mengerjakan":0,"Terlambat":0,"Tidak mengumpulkan":0};t.records.forEach(r=>{if(counts[r.status]!==undefined)counts[r.status]++;});
-    const roster=students.length?'<div class="table-wrap"><table><thead><tr><th>Nama Siswa</th><th>Status</th><th>Catatan</th></tr></thead><tbody>'+students.map(st=>{const r=t.records.find(x=>x.studentId===st.id)||{status:"Belum mengerjakan",note:""};return '<tr><td>'+esc(st.name)+'</td><td><select onchange="updateTaskStudentStatus(\''+t.id+'\',\''+st.id+'\',this.value)">'+statuses.map(v=>'<option '+(r.status===v?'selected':'')+'>'+v+'</option>').join('')+'</select></td><td><input value="'+esc(r.note||'')+'" placeholder="Catatan siswa" onchange="updateTaskStudentNote(\''+t.id+'\',\''+st.id+'\',this.value)"></td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">Belum ada data siswa di kelas ini.</div>';
-    return '<div class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h3>'+esc(t.title)+'</h3><div class="hint">'+esc(t.date)+' · '+esc(t.grade+' '+t.group)+' · '+esc(t.subject)+' · '+esc(t.type)+'</div><div class="hint">Batas pengumpulan: '+esc(t.dueDate||'Tidak ditentukan')+'</div></div><div><button class="small light" onclick="editTask(\''+t.id+'\')">Edit</button><button class="small danger" onclick="deleteTask(\''+t.id+'\')">Hapus</button></div></div>'+(t.description?'<p>'+esc(t.description)+'</p>':'')+'<div class="attendance-summary">'+statuses.map(v=>'<span>'+v+': '+counts[v]+'</span>').join('')+'</div>'+roster+'</div>';
-  }).join('');
-}
+function editTask(id){const school=activeSchool(),t=school&&(school.tasks||[]).find(x=>x.id===id);if(!t)return;document.getElementById('taskEditId').value=t.id;document.getElementById('taskFormTitle').textContent='Edit Tugas';document.getElementById('taskTitle').value=t.title;document.getElementById('taskSubject').value=t.subject;document.getElementById('taskClass').value=t.classId;document.getElementById('taskType').value=t.type;document.getElementById('taskDate').value=t.date;document.getElementById('taskDue').value=t.due;document.getElementById('taskDescription').value=t.description;document.getElementById('taskNotes').value=t.notes;taskDraftAttachments={};renderTaskRoster();document.getElementById('taskFormTitle').scrollIntoView({behavior:'smooth',block:'center'});}
+async function deleteTask(id){const school=activeSchool();if(!school||!confirm('Hapus tugas ini beserta lampiran yang tersimpan?'))return;school.tasks=(school.tasks||[]).filter(t=>t.id!==id);if(await saveApp())renderTasks();}
+function viewTask(id){const school=activeSchool(),t=school&&(school.tasks||[]).find(x=>x.id===id);if(!t)return;const rows=(t.records||[]).map(r=>'<tr><td>'+esc(r.studentName)+'</td><td>'+esc(r.status)+'</td><td>'+(r.attachment?'<a href="'+r.attachment.data+'" target="_blank" download="'+esc(r.attachment.name)+'">'+esc(r.attachment.name)+'</a>':'-')+'</td></tr>').join('');const w=window.open('','_blank');if(!w){alert('Izinkan pop-up untuk melihat rincian tugas.');return;}w.document.write('<!doctype html><html lang="id"><meta charset="utf-8"><title>'+esc(t.title)+'</title><body style="font-family:Arial;padding:20px"><h2>'+esc(t.title)+'</h2><p>'+esc(t.subject)+' · '+esc(t.grade+' '+t.group)+' · '+esc(t.date)+'</p><p>'+esc(t.description)+'</p><table border="1" cellpadding="8" cellspacing="0"><tr><th>Siswa</th><th>Status</th><th>Lampiran</th></tr>'+rows+'</table></body></html>');w.document.close();}
+function renderTaskHistory(){const school=activeSchool(),target=document.getElementById('taskHistory');if(!school){target.innerHTML='<div class="empty">Pilih sekolah terlebih dahulu.</div>';return;}const classId=document.getElementById('taskHistoryClass').value,q=document.getElementById('taskHistorySubject').value.trim().toLowerCase();const list=(school.tasks||[]).map(normalizeTask).filter(t=>(!classId||t.classId===classId)&&(!q||t.subject.toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt.localeCompare(a.createdAt));if(!list.length){target.innerHTML='<div class="empty">Belum ada tugas untuk filter ini.</div>';return;}target.innerHTML='<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Judul</th><th>Kelas</th><th>Mapel</th><th>Siswa</th><th>Aksi</th></tr></thead><tbody>'+list.map(t=>'<tr><td>'+esc(t.date)+'</td><td>'+esc(t.title)+'</td><td>'+esc(t.grade+' '+t.group)+'</td><td>'+esc(t.subject)+'</td><td>'+t.records.length+'</td><td><button class="small light" onclick="viewTask(\''+t.id+'\')">Lihat</button><button class="small light" onclick="editTask(\''+t.id+'\')">Edit</button><button class="small danger" onclick="deleteTask(\''+t.id+'\')">Hapus</button></td></tr>').join('')+'</tbody></table></div>';}
 
 function fillTeacherForm(){
   const t=app.teacher || {};
@@ -1369,7 +1352,7 @@ function downloadBackup(){
     const backupData=saved ? JSON.parse(saved) : app;
     const backup={
       application:"Caswari Teacher",
-      formatVersion:6,
+      formatVersion:5,
       exportedAt:new Date().toISOString(),
       data:backupData
     };
