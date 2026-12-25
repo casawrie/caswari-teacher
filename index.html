@@ -362,7 +362,7 @@ header{padding:14px}.school-switch{width:100%}
     <div class="grid">
       <div class="field full"><label>Ambil Judul dari Tugas (opsional)</label><select id="gradeTaskSource" onchange="useTaskTitleForGrade()"><option value="">Pilih judul tugas (opsional)</option></select><p class="hint">Pilih tugas yang sudah dibuat untuk mengisi Nama Penilaian secara otomatis. Nama penilaian tetap bisa dihapus atau diubah.</p></div>
       <div class="field"><label>Nama Penilaian *</label><input id="gradeTitle" placeholder="Judul tugas akan muncul di sini, atau ketik sendiri"></div>
-      <div class="field"><label>Mata Pelajaran *</label><input id="gradeSubject" placeholder="Contoh: IPAS"></div>
+      <div class="field"><label>Mata Pelajaran *</label><input id="gradeSubject" list="gradeSubjectOptions" placeholder="Pilih atau ketik mata pelajaran"><datalist id="gradeSubjectOptions"></datalist></div>
       <div class="field"><label>Kelas / Rombel *</label><select id="gradeClass" onchange="renderGradeRoster()"></select></div>
       <div class="field"><label>Jenis Penilaian</label><select id="gradeType"><option>Tugas</option><option>Harian</option><option>PTS</option><option>PAS</option><option>Praktik</option><option>Proyek</option><option>Lainnya</option></select></div>
       <div class="field"><label>Tanggal Penilaian *</label><input id="gradeDate" type="date"></div>
@@ -1436,10 +1436,22 @@ function renderGradeTaskOptions(school){
   select.innerHTML='<option value="">Pilih judul tugas (opsional)</option>'+tasks.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.title+' · '+t.subject+' · '+t.grade+' '+t.group+' · '+t.date)+'</option>').join('');
   if(tasks.some(t=>t.id===previous))select.value=previous;
 }
+function renderGradeSubjectOptions(school){
+  const list=document.getElementById('gradeSubjectOptions');if(!list)return;
+  const values=[...(school.journals||[]).map(j=>j.subject),...(school.tasks||[]).map(t=>t.subject),...(school.gradeEntries||[]).map(g=>g.subject)];
+  const unique=[...new Set(values.map(x=>String(x||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id'));
+  list.innerHTML=unique.map(x=>'<option value="'+esc(x)+'"></option>').join('');
+}
 function useTaskTitleForGrade(){
   const school=activeSchool();if(!school)return;
-  const task=(school.tasks||[]).find(t=>t.id===document.getElementById('gradeTaskSource').value);
-  if(task)document.getElementById('gradeTitle').value=task.title;
+  const task=(school.tasks||[]).map(normalizeTask).find(t=>t.id===document.getElementById('gradeTaskSource').value);
+  if(!task)return;
+  document.getElementById('gradeTitle').value=task.title;
+  if(task.subject)document.getElementById('gradeSubject').value=task.subject;
+  const cls=(school.classes||[]).find(c=>!c.archived&&(
+    (task.classId&&c.id===task.classId)||(!task.classId&&c.grade===task.grade&&c.group===task.group)
+  ));
+  if(cls){document.getElementById('gradeClass').value=cls.id;renderGradeRoster();}
 }
 
 function renderGradeRoster(){
