@@ -59,6 +59,7 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
 .status.ok{display:block;background:#E8F4E9;color:#245C35}
 .status.error{display:block;background:#FBEAEA;color:#922E2E}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}.toolbar .field{flex:1;min-width:170px}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
+.attendance-status{min-width:125px}.attendance-summary{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.attendance-summary span{background:#F1F4F0;border-radius:8px;padding:8px 11px;color:var(--green);font-weight:600}.table-wrap input,.table-wrap select{min-width:100px}
 @media(max-width:650px){
 main{padding:13px}.grid,.stat-grid{grid-template-columns:1fr}
 header{padding:14px}.school-switch{width:100%}
@@ -86,6 +87,7 @@ header{padding:14px}.school-switch{width:100%}
   <button class="active" data-page="home" onclick="showPage('home')">Beranda</button>
   <button data-page="classes" onclick="showPage('classes')">Data Kelas</button>
   <button data-page="students" onclick="showPage('students')">Data Siswa</button>
+  <button data-page="attendance" onclick="showPage('attendance')">Absensi</button>
   <button data-page="schools" onclick="showPage('schools')">Sekolah</button>
   <button data-page="settings" onclick="showPage('settings')">Pengaturan</button>
 </nav>
@@ -245,6 +247,38 @@ header{padding:14px}.school-switch{width:100%}
   </div>
 </section>
 
+<section id="attendance" class="page">
+  <h2>Absensi Siswa</h2>
+  <p class="sub">Catat kehadiran siswa pada setiap pertemuan mata pelajaran di sekolah yang sedang aktif.</p>
+  <div class="card">
+    <div class="notice" id="attendanceSchoolNotice">Pilih sekolah terlebih dahulu.</div>
+    <h3>Identitas Pertemuan</h3>
+    <div class="grid">
+      <div class="field"><label>Kelas / Rombel</label><select id="attendanceClass"></select></div>
+      <div class="field"><label>Mata Pelajaran</label><input id="attendanceSubject" placeholder="Contoh: IPS"></div>
+      <div class="field"><label>Tanggal</label><input id="attendanceDate" type="date"></div>
+      <div class="field"><label>Pertemuan ke-</label><input id="attendanceMeeting" type="number" min="1" step="1" value="1"></div>
+    </div>
+    <p class="hint">Tahun ajaran dan semester mengikuti pengaturan sekolah aktif. Satu absensi dicatat untuk satu kelas, mata pelajaran, tanggal, dan nomor pertemuan.</p>
+    <div class="actions"><button class="light" onclick="loadAttendanceRoster()">Tampilkan Daftar Siswa</button><button class="light" onclick="markAllPresent()">Hadir Semua</button><button onclick="saveAttendance()">Simpan Absensi</button></div>
+    <div id="attendanceStatus" class="status"></div>
+  </div>
+  <div class="card">
+    <h3>Daftar Kehadiran</h3>
+    <div id="attendanceRoster"><div class="empty">Pilih kelas, mata pelajaran, tanggal, dan pertemuan untuk menampilkan siswa.</div></div>
+    <div id="attendanceSummary" class="attendance-summary"></div>
+  </div>
+  <div class="card">
+    <h3>Riwayat Absensi</h3>
+    <div class="toolbar">
+      <div class="field"><label>Filter kelas</label><select id="attendanceHistoryClass" onchange="renderAttendanceHistory()"><option value="">Semua kelas</option></select></div>
+      <div class="field"><label>Dari tanggal</label><input id="attendanceFrom" type="date" onchange="renderAttendanceHistory()"></div>
+      <div class="field"><label>Sampai tanggal</label><input id="attendanceTo" type="date" onchange="renderAttendanceHistory()"></div>
+    </div>
+    <div id="attendanceHistory"></div>
+  </div>
+</section>
+
 <section id="settings" class="page">
   <h2>Pengaturan</h2>
   <p class="sub">Profil guru, penyimpanan, dan pencadangan data.</p>
@@ -273,7 +307,7 @@ header{padding:14px}.school-switch{width:100%}
   </div>
   <div class="card">
     <h3>Backup dan Pemulihan</h3>
-    <p class="sub">Backup mencakup profil guru, seluruh sekolah, data kelas, dan data siswa.</p>
+    <p class="sub">Backup mencakup profil guru, seluruh sekolah, data kelas, data siswa, dan riwayat absensi.</p>
     <div class="actions"><button onclick="downloadBackup()">Unduh Backup JSON</button></div>
     <div class="field" style="margin-top:15px">
       <label>Pulihkan dari file backup JSON</label>
@@ -355,6 +389,18 @@ function normalizeStudent(st){
   };
 }
 
+function normalizeAttendanceSession(a){
+  a=a || {};
+  return {
+    id:String(a.id || uid()), date:String(a.date || ""), subject:String(a.subject || ""),
+    meeting:Number(a.meeting || 1), grade:String(a.grade || ""), group:String(a.group || ""),
+    schoolYear:String(a.schoolYear || ""), semester:String(a.semester || ""),
+    teacher:String(a.teacher || ""),
+    records:Array.isArray(a.records) ? a.records.map(r=>({studentId:String(r.studentId || ""),status:["Hadir","Sakit","Izin","Alpa"].includes(r.status)?r.status:"Hadir"})) : [],
+    createdAt:a.createdAt || new Date().toISOString(), updatedAt:a.updatedAt || a.createdAt || new Date().toISOString()
+  };
+}
+
 function normalizeSchool(s){
   s=s || {};
   return {
@@ -368,7 +414,8 @@ function normalizeSchool(s){
     year:String(s.year || s.academicYear || "2026/2027"),
     semester:String(s.semester || "Ganjil"),
     classes:Array.isArray(s.classes) ? s.classes.map(normalizeClass) : [],
-    students:Array.isArray(s.students) ? s.students.map(normalizeStudent) : []
+    students:Array.isArray(s.students) ? s.students.map(normalizeStudent) : [],
+    attendanceSessions:Array.isArray(s.attendanceSessions) ? s.attendanceSessions.map(normalizeAttendanceSession) : []
   };
 }
 
@@ -425,6 +472,7 @@ function showPage(id){
   if(btn) btn.classList.add("active");
   if(id==="classes") renderClasses();
   if(id==="students") renderStudents();
+  if(id==="attendance") renderAttendance();
   if(id==="schools") renderSchools();
 }
 
@@ -433,6 +481,7 @@ function renderAll(){
   renderSchools();
   renderClasses();
   renderStudents();
+  renderAttendance();
   renderHome();
   renderStorage();
 }
@@ -922,6 +971,153 @@ async function importStudents(){
   }catch(error){console.error(error);statusMessage("importStatus","Impor gagal: "+error.message,"error");}
 }
 
+function todayISO(){
+  const d=new Date();
+  const local=new Date(d.getTime()-d.getTimezoneOffset()*60000);
+  return local.toISOString().slice(0,10);
+}
+
+function attendanceClassOptions(){
+  const school=activeSchool();
+  return school ? school.classes.filter(c=>!c.archived) : [];
+}
+
+function attendanceKeyMatches(a,cls,subject,date,meeting,school){
+  return a.date===date && a.subject.trim().toLowerCase()===subject.trim().toLowerCase() &&
+    Number(a.meeting)===Number(meeting) && a.grade===cls.grade && a.group===cls.group &&
+    a.schoolYear===school.year && a.semester===school.semester;
+}
+
+function renderAttendance(){
+  const school=activeSchool();
+  const notice=document.getElementById("attendanceSchoolNotice");
+  const classSelect=document.getElementById("attendanceClass");
+  const historySelect=document.getElementById("attendanceHistoryClass");
+  if(!school){
+    notice.textContent="Belum ada sekolah aktif. Tambahkan atau pilih sekolah terlebih dahulu.";
+    classSelect.innerHTML='<option value="">Pilih sekolah dahulu</option>';
+    historySelect.innerHTML='<option value="">Semua kelas</option>';
+    document.getElementById("attendanceRoster").innerHTML='<div class="empty">Belum ada sekolah aktif.</div>';
+    document.getElementById("attendanceHistory").innerHTML='<div class="empty">Belum ada riwayat.</div>';
+    document.getElementById("attendanceSummary").innerHTML="";
+    return;
+  }
+  notice.textContent="Sekolah aktif: "+school.name+" · "+school.year+" · Semester "+school.semester;
+  const classes=attendanceClassOptions();
+  const old=classSelect.value;
+  classSelect.innerHTML=classes.length?classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(classLabel(c))+'</option>').join(""):'<option value="">Belum ada kelas aktif</option>';
+  if(classes.some(c=>c.id===old)) classSelect.value=old;
+  const oldHistory=historySelect.value;
+  historySelect.innerHTML='<option value="">Semua kelas</option>'+classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(classLabel(c))+'</option>').join("");
+  if(classes.some(c=>c.id===oldHistory)) historySelect.value=oldHistory;
+  const dateEl=document.getElementById("attendanceDate");
+  if(!dateEl.value) dateEl.value=todayISO();
+  renderAttendanceHistory();
+}
+
+function currentAttendanceClass(){
+  const school=activeSchool();
+  return school && school.classes.find(c=>c.id===document.getElementById("attendanceClass").value && !c.archived);
+}
+
+function loadAttendanceRoster(){
+  const school=activeSchool();
+  const cls=currentAttendanceClass();
+  const subject=document.getElementById("attendanceSubject").value.trim();
+  const date=document.getElementById("attendanceDate").value;
+  const meeting=Number(document.getElementById("attendanceMeeting").value);
+  if(!school){statusMessage("attendanceStatus","Pilih sekolah aktif terlebih dahulu.","error");return;}
+  if(!cls){statusMessage("attendanceStatus","Pilih kelas/rombel terlebih dahulu.","error");return;}
+  if(!subject){statusMessage("attendanceStatus","Nama mata pelajaran harus diisi.","error");return;}
+  if(!date || !Number.isInteger(meeting) || meeting<1){statusMessage("attendanceStatus","Tanggal dan nomor pertemuan harus diisi dengan benar.","error");return;}
+  const students=school.students.filter(st=>st.grade===cls.grade && st.group===cls.group).sort((a,b)=>a.name.localeCompare(b.name,"id"));
+  if(!students.length){document.getElementById("attendanceRoster").innerHTML='<div class="empty">Belum ada siswa pada kelas ini. Tambahkan siswa terlebih dahulu di menu Data Siswa.</div>';document.getElementById("attendanceSummary").innerHTML="";statusMessage("attendanceStatus","Tidak ada siswa pada kelas yang dipilih.","error");return;}
+  const existing=(school.attendanceSessions||[]).map(normalizeAttendanceSession).find(a=>attendanceKeyMatches(a,cls,subject,date,meeting,school));
+  const statusById=new Map((existing?.records||[]).map(r=>[r.studentId,r.status]));
+  document.getElementById("attendanceRoster").innerHTML='<div class="hint">'+(existing?'Absensi yang pernah disimpan ditemukan. Anda dapat memperbarui statusnya.':'Absensi baru. Periksa status setiap siswa sebelum menyimpan.')+'</div><div class="table-wrap"><table><thead><tr><th>No.</th><th>Nama Siswa</th><th>NIS</th><th>Status Kehadiran</th></tr></thead><tbody>'+students.map((st,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+esc(st.name)+'</strong></td><td>'+esc(st.nis||'-')+'</td><td><select class="attendance-status" data-student-id="'+esc(st.id)+'" onchange="updateAttendanceSummary()"><option'+((statusById.get(st.id)||"Hadir")==="Hadir"?' selected':'')+'>Hadir</option><option'+(statusById.get(st.id)==="Sakit"?' selected':'')+'>Sakit</option><option'+(statusById.get(st.id)==="Izin"?' selected':'')+'>Izin</option><option'+(statusById.get(st.id)==="Alpa"?' selected':'')+'>Alpa</option></select></td></tr>').join('')+'</tbody></table></div>';
+  document.getElementById("attendanceRoster").dataset.sessionId=existing?existing.id:"";
+  updateAttendanceSummary();
+  clearStatus("attendanceStatus");
+}
+
+function attendanceCounts(){
+  const counts={Hadir:0,Sakit:0,Izin:0,Alpa:0};
+  document.querySelectorAll('#attendanceRoster select[data-student-id]').forEach(el=>{if(counts[el.value]!==undefined)counts[el.value]++;});
+  return counts;
+}
+
+function updateAttendanceSummary(){
+  const roster=document.getElementById("attendanceRoster");
+  const selects=roster.querySelectorAll('select[data-student-id]');
+  if(!selects.length){document.getElementById("attendanceSummary").innerHTML="";return;}
+  const c=attendanceCounts();
+  document.getElementById("attendanceSummary").innerHTML='<span>Hadir: '+c.Hadir+'</span><span>Sakit: '+c.Sakit+'</span><span>Izin: '+c.Izin+'</span><span>Alpa: '+c.Alpa+'</span>';
+}
+
+function markAllPresent(){
+  const selects=document.querySelectorAll('#attendanceRoster select[data-student-id]');
+  if(!selects.length){statusMessage("attendanceStatus","Tampilkan daftar siswa terlebih dahulu.","error");return;}
+  selects.forEach(el=>el.value="Hadir");
+  updateAttendanceSummary();
+  clearStatus("attendanceStatus");
+}
+
+async function saveAttendance(){
+  try{
+    const school=activeSchool();
+    const cls=currentAttendanceClass();
+    const subject=document.getElementById("attendanceSubject").value.trim();
+    const date=document.getElementById("attendanceDate").value;
+    const meeting=Number(document.getElementById("attendanceMeeting").value);
+    const selects=[...document.querySelectorAll('#attendanceRoster select[data-student-id]')];
+    if(!school||!cls){statusMessage("attendanceStatus","Pilih sekolah dan kelas terlebih dahulu.","error");return;}
+    if(!subject||!date||!Number.isInteger(meeting)||meeting<1){statusMessage("attendanceStatus","Lengkapi mata pelajaran, tanggal, dan nomor pertemuan.","error");return;}
+    if(!selects.length){statusMessage("attendanceStatus","Tampilkan daftar siswa terlebih dahulu.","error");return;}
+    const currentIds=new Set(school.students.filter(st=>st.grade===cls.grade&&st.group===cls.group).map(st=>st.id));
+    const records=selects.filter(el=>currentIds.has(el.dataset.studentId)).map(el=>({studentId:el.dataset.studentId,status:el.value}));
+    if(records.length!==currentIds.size){statusMessage("attendanceStatus","Daftar siswa berubah. Tampilkan ulang daftar siswa sebelum menyimpan.","error");return;}
+    school.attendanceSessions=Array.isArray(school.attendanceSessions)?school.attendanceSessions.map(normalizeAttendanceSession):[];
+    let session=school.attendanceSessions.find(a=>attendanceKeyMatches(a,cls,subject,date,meeting,school));
+    const now=new Date().toISOString();
+    if(session){session.records=records;session.updatedAt=now;}
+    else{
+      session={id:uid(),date,subject,meeting,grade:cls.grade,group:cls.group,schoolYear:school.year,semester:school.semester,teacher:app.teacher?.name||"",records,createdAt:now,updatedAt:now};
+      school.attendanceSessions.push(session);
+    }
+    const ok=await saveApp();
+    if(ok){document.getElementById("attendanceRoster").dataset.sessionId=session.id;statusMessage("attendanceStatus","Absensi berhasil disimpan pada perangkat ini.","ok");renderAttendanceHistory();}
+  }catch(error){console.error(error);statusMessage("attendanceStatus","Gagal menyimpan absensi: "+error.message,"error");}
+}
+
+function editAttendance(id){
+  const school=activeSchool();
+  const a=school&&(school.attendanceSessions||[]).map(normalizeAttendanceSession).find(x=>x.id===id);
+  if(!a)return;
+  const cls=school.classes.find(c=>!c.archived&&c.grade===a.grade&&c.group===a.group);
+  if(!cls){statusMessage("attendanceStatus","Kelas untuk riwayat ini sudah tidak aktif atau tidak ditemukan.","error");return;}
+  document.getElementById("attendanceClass").value=cls.id;
+  document.getElementById("attendanceSubject").value=a.subject;
+  document.getElementById("attendanceDate").value=a.date;
+  document.getElementById("attendanceMeeting").value=a.meeting;
+  loadAttendanceRoster();
+}
+
+function renderAttendanceHistory(){
+  const school=activeSchool();
+  const target=document.getElementById("attendanceHistory");
+  if(!school){target.innerHTML='<div class="empty">Pilih sekolah terlebih dahulu.</div>';return;}
+  const classId=document.getElementById("attendanceHistoryClass").value;
+  const from=document.getElementById("attendanceFrom").value;
+  const to=document.getElementById("attendanceTo").value;
+  const classes=school.classes.filter(c=>!c.archived);
+  let sessions=(school.attendanceSessions||[]).map(normalizeAttendanceSession).filter(a=>{
+    const classMatch=!classId||classes.some(c=>c.id===classId&&c.grade===a.grade&&c.group===a.group);
+    return classMatch&&(!from||a.date>=from)&&(!to||a.date<=to);
+  }).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.createdAt.localeCompare(a.createdAt));
+  if(!sessions.length){target.innerHTML='<div class="empty">Belum ada riwayat absensi untuk filter ini.</div>';return;}
+  target.innerHTML='<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kelas</th><th>Mata Pelajaran</th><th>Pertemuan</th><th>H</th><th>S</th><th>I</th><th>A</th><th>Aksi</th></tr></thead><tbody>'+sessions.map(a=>{const c={Hadir:0,Sakit:0,Izin:0,Alpa:0};a.records.forEach(r=>{if(c[r.status]!==undefined)c[r.status]++;});return '<tr><td>'+esc(a.date)+'</td><td>'+esc(a.grade+' '+a.group)+'</td><td>'+esc(a.subject)+'</td><td>'+a.meeting+'</td><td>'+c.Hadir+'</td><td>'+c.Sakit+'</td><td>'+c.Izin+'</td><td>'+c.Alpa+'</td><td><button class="small light" onclick="editAttendance(\''+a.id+'\')">Edit</button></td></tr>';}).join('')+'</tbody></table></div>';
+}
+
 function fillTeacherForm(){
   const t=app.teacher || {};
   document.getElementById("teacherName").value=t.name || "";
@@ -951,7 +1147,7 @@ function downloadBackup(){
     const backupData=saved ? JSON.parse(saved) : app;
     const backup={
       application:"Caswari Teacher",
-      formatVersion:4,
+      formatVersion:5,
       exportedAt:new Date().toISOString(),
       data:backupData
     };
@@ -1014,6 +1210,7 @@ function renderStorage(){
 }
 
 loadApp();
+document.getElementById("attendanceDate").value=todayISO();
 </script>
 </body>
 </html>
