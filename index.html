@@ -283,30 +283,31 @@ header{padding:14px}.school-switch{width:100%}
 
 <section id="journal" class="page">
   <h2>Jurnal Mengajar</h2>
-  <p class="sub">Catat materi dan kegiatan pembelajaran setiap pertemuan pada sekolah yang sedang aktif.</p>
+  <p class="sub">Catat materi dan kegiatan pembelajaran pada sekolah yang sedang aktif.</p>
   <div class="card">
     <div class="notice" id="journalSchoolNotice">Pilih sekolah terlebih dahulu.</div>
-    <h3>Identitas Pembelajaran</h3>
+    <h3 id="journalFormTitle">Tambah Jurnal</h3>
     <input type="hidden" id="journalEditId">
     <div class="grid">
       <div class="field"><label>Tanggal</label><input id="journalDate" type="date"></div>
-      <div class="field"><label>Kelas / Rombel</label><select id="journalClass" onchange="suggestJournalMeeting()"></select></div>
-      <div class="field"><label>Mata Pelajaran</label><input id="journalSubject" list="journalSubjectOptions" placeholder="Contoh: IPS" oninput="refreshJournalSuggestions();suggestJournalMeeting()"><datalist id="journalSubjectOptions"></datalist></div>
+      <div class="field"><label>Kelas / Rombel</label><select id="journalClass"></select></div>
+      <div class="field"><label>Mata Pelajaran</label><input id="journalSubject" list="journalSubjects" placeholder="Contoh: IPAS"><datalist id="journalSubjects"></datalist></div>
       <div class="field"><label>Pertemuan ke-</label><input id="journalMeeting" type="number" min="1" step="1" value="1"></div>
-      <div class="field full"><label>Materi Pembelajaran</label><input id="journalMaterial" list="journalMaterialOptions" placeholder="Tuliskan materi yang diajarkan"><datalist id="journalMaterialOptions"></datalist><p class="hint">Materi yang pernah digunakan pada kelas dan mata pelajaran yang sama dapat dipilih kembali, atau ketik materi baru.</p></div>
-      <div class="field full"><label>Kegiatan Pembelajaran</label><textarea id="journalActivities" rows="4" placeholder="Tuliskan kegiatan pendahuluan, inti, dan penutup secara ringkas"></textarea></div>
-      <div class="field full"><label>Catatan Guru (opsional)</label><textarea id="journalNotes" rows="3" placeholder="Catatan, kendala, atau tindak lanjut"></textarea></div>
+      <div class="field full"><label>Materi Pembelajaran</label><input id="journalMaterial" list="journalMaterials" placeholder="Tuliskan materi yang diajarkan"><datalist id="journalMaterials"></datalist></div>
+      <div class="field full"><label>Kegiatan Pembelajaran (opsional)</label><textarea id="journalActivities" rows="4" placeholder="Tuliskan kegiatan pembukaan, inti, dan penutup..."></textarea></div>
+      <div class="field full"><label>Catatan Guru (opsional)</label><textarea id="journalNotes" rows="3" placeholder="Catatan atau tindak lanjut"></textarea></div>
     </div>
-    <div class="actions"><button onclick="saveJournal()">Simpan Jurnal</button><button class="light" onclick="resetJournalForm()">Bersihkan Formulir</button></div>
+    <p class="hint" id="journalPeriodHint">Tahun ajaran dan semester mengikuti sekolah aktif.</p>
+    <div class="actions"><button onclick="saveJournal()">Simpan Jurnal</button><button class="light" onclick="resetJournalForm()">Batal / Kosongkan</button></div>
     <div id="journalStatus" class="status"></div>
   </div>
   <div class="card">
     <h3>Riwayat Jurnal Mengajar</h3>
     <div class="toolbar">
       <div class="field"><label>Filter kelas</label><select id="journalHistoryClass" onchange="renderJournalHistory()"><option value="">Semua kelas</option></select></div>
-      <div class="field"><label>Mata pelajaran</label><input id="journalHistorySubject" placeholder="Semua mata pelajaran" oninput="renderJournalHistory()"></div>
       <div class="field"><label>Dari tanggal</label><input id="journalFrom" type="date" onchange="renderJournalHistory()"></div>
       <div class="field"><label>Sampai tanggal</label><input id="journalTo" type="date" onchange="renderJournalHistory()"></div>
+      <div class="field"><label>Cari mata pelajaran / materi</label><input id="journalSearch" oninput="renderJournalHistory()" placeholder="Cari..."></div>
     </div>
     <div id="journalHistory"></div>
   </div>
@@ -434,16 +435,9 @@ function normalizeAttendanceSession(a){
   };
 }
 
-function normalizeJournalEntry(j){
+function normalizeJournal(j){
   j=j || {};
-  return {
-    id:String(j.id || uid()), date:String(j.date || ""), grade:String(j.grade || ""),
-    group:String(j.group || ""), subject:String(j.subject || ""), meeting:Number(j.meeting || 1),
-    material:String(j.material || ""), activities:String(j.activities || ""), notes:String(j.notes || ""),
-    schoolYear:String(j.schoolYear || ""), semester:String(j.semester || ""),
-    teacher:String(j.teacher || ""), createdAt:j.createdAt || new Date().toISOString(),
-    updatedAt:j.updatedAt || j.createdAt || new Date().toISOString()
-  };
+  return {id:String(j.id || uid()),date:String(j.date || ""),classId:String(j.classId || ""),grade:String(j.grade || ""),group:String(j.group || ""),subject:String(j.subject || ""),meeting:Number(j.meeting || 1),material:String(j.material || ""),activities:String(j.activities || ""),notes:String(j.notes || ""),schoolYear:String(j.schoolYear || ""),semester:String(j.semester || ""),teacher:String(j.teacher || ""),createdAt:j.createdAt || new Date().toISOString(),updatedAt:j.updatedAt || j.createdAt || new Date().toISOString()};
 }
 
 function normalizeSchool(s){
@@ -461,7 +455,7 @@ function normalizeSchool(s){
     classes:Array.isArray(s.classes) ? s.classes.map(normalizeClass) : [],
     students:Array.isArray(s.students) ? s.students.map(normalizeStudent) : [],
     attendanceSessions:Array.isArray(s.attendanceSessions) ? s.attendanceSessions.map(normalizeAttendanceSession) : [],
-    journalEntries:Array.isArray(s.journalEntries) ? s.journalEntries.map(normalizeJournalEntry) : []
+    journals:Array.isArray(s.journals) ? s.journals.map(normalizeJournal) : []
   };
 }
 
@@ -1166,139 +1160,70 @@ function renderAttendanceHistory(){
   target.innerHTML='<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kelas</th><th>Mata Pelajaran</th><th>Pertemuan</th><th>H</th><th>S</th><th>I</th><th>A</th><th>Aksi</th></tr></thead><tbody>'+sessions.map(a=>{const c={Hadir:0,Sakit:0,Izin:0,Alpa:0};a.records.forEach(r=>{if(c[r.status]!==undefined)c[r.status]++;});return '<tr><td>'+esc(a.date)+'</td><td>'+esc(a.grade+' '+a.group)+'</td><td>'+esc(a.subject)+'</td><td>'+a.meeting+'</td><td>'+c.Hadir+'</td><td>'+c.Sakit+'</td><td>'+c.Izin+'</td><td>'+c.Alpa+'</td><td><button class="small light" onclick="editAttendance(\''+a.id+'\')">Edit</button></td></tr>';}).join('')+'</tbody></table></div>';
 }
 
-
-function journalClassOptions(){
-  const school=activeSchool();
-  return school ? school.classes.filter(c=>!c.archived) : [];
-}
-
-function journalKeyMatches(j,cls,subject,meeting,school){
-  return j.grade===cls.grade && j.group===cls.group &&
-    j.subject.trim().toLowerCase()===subject.trim().toLowerCase() &&
-    Number(j.meeting)===Number(meeting) && j.schoolYear===school.year && j.semester===school.semester;
-}
-
 function renderJournal(){
   const school=activeSchool();
   const notice=document.getElementById("journalSchoolNotice");
-  const classSelect=document.getElementById("journalClass");
-  const historySelect=document.getElementById("journalHistoryClass");
-  if(!school){
-    notice.textContent="Belum ada sekolah aktif. Tambahkan atau pilih sekolah terlebih dahulu.";
-    classSelect.innerHTML='<option value="">Pilih sekolah dahulu</option>';
-    historySelect.innerHTML='<option value="">Semua kelas</option>';
-    document.getElementById("journalHistory").innerHTML='<div class="empty">Belum ada riwayat jurnal.</div>';
-    document.getElementById("journalSubjectOptions").innerHTML="";
-    document.getElementById("journalMaterialOptions").innerHTML="";
-    return;
-  }
+  const cls=document.getElementById("journalClass");
+  const hist=document.getElementById("journalHistoryClass");
+  if(!school){notice.textContent="Belum ada sekolah aktif. Tambahkan atau pilih sekolah terlebih dahulu.";cls.innerHTML='<option value="">Pilih sekolah dahulu</option>';hist.innerHTML='<option value="">Semua kelas</option>';document.getElementById("journalHistory").innerHTML='<div class="empty">Pilih sekolah terlebih dahulu.</div>';return;}
+  school.journals=Array.isArray(school.journals)?school.journals.map(normalizeJournal):[];
   notice.textContent="Sekolah aktif: "+school.name+" · "+school.year+" · Semester "+school.semester;
-  const classes=journalClassOptions();
-  const old=classSelect.value, oldHistory=historySelect.value;
-  classSelect.innerHTML=classes.length?classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(classLabel(c))+'</option>').join(""):'<option value="">Belum ada kelas aktif</option>';
-  historySelect.innerHTML='<option value="">Semua kelas</option>'+classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(classLabel(c))+'</option>').join("");
-  if(classes.some(c=>c.id===old)) classSelect.value=old;
-  if(classes.some(c=>c.id===oldHistory)) historySelect.value=oldHistory;
-  if(!document.getElementById("journalDate").value) document.getElementById("journalDate").value=todayISO();
-  refreshJournalSuggestions();
-  renderJournalHistory();
+  const classes=school.classes.filter(c=>!c.archived);const old=cls.value,oldHist=hist.value;
+  cls.innerHTML=classes.length?classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(classLabel(c))+'</option>').join(""):'<option value="">Belum ada kelas aktif</option>';
+  hist.innerHTML='<option value="">Semua kelas</option>'+classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(classLabel(c))+'</option>').join("");
+  if(classes.some(c=>c.id===old))cls.value=old;if(classes.some(c=>c.id===oldHist))hist.value=oldHist;
+  if(!document.getElementById("journalDate").value)document.getElementById("journalDate").value=todayISO();
+  document.getElementById("journalPeriodHint").textContent="Tahun ajaran "+school.year+" · Semester "+school.semester+" · Profil guru: "+(app.teacher?.name||"belum diisi");
+  updateJournalSuggestions();renderJournalHistory();
 }
-
-function currentJournalClass(){
-  const school=activeSchool();
-  return school && school.classes.find(c=>c.id===document.getElementById("journalClass").value && !c.archived);
-}
-
-function refreshJournalSuggestions(){
-  const school=activeSchool();
-  const cls=currentJournalClass();
+function updateJournalSuggestions(){
+  const school=activeSchool();if(!school)return;
+  const cls=school.classes.find(c=>c.id===document.getElementById("journalClass").value);
   const subject=document.getElementById("journalSubject").value.trim().toLowerCase();
-  const entries=school?(school.journalEntries||[]).map(normalizeJournalEntry):[];
-  const subjects=[...new Set(entries.map(j=>j.subject).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"id"));
-  document.getElementById("journalSubjectOptions").innerHTML=subjects.map(v=>'<option value="'+esc(v)+'"></option>').join("");
-  const materials=[...new Set(entries.filter(j=>!cls||(j.grade===cls.grade&&j.group===cls.group)).filter(j=>!subject||j.subject.toLowerCase()===subject).map(j=>j.material).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"id"));
-  document.getElementById("journalMaterialOptions").innerHTML=materials.map(v=>'<option value="'+esc(v)+'"></option>').join("");
+  const journals=(school.journals||[]).map(normalizeJournal);
+  const subjects=[...new Set(journals.map(j=>j.subject).filter(Boolean))];
+  document.getElementById("journalSubjects").innerHTML=subjects.map(x=>'<option value="'+esc(x)+'"></option>').join("");
+  const mats=[...new Set(journals.filter(j=>(!cls||(j.grade===cls.grade&&j.group===cls.group))&&(!subject||j.subject.toLowerCase()===subject)).map(j=>j.material).filter(Boolean))];
+  document.getElementById("journalMaterials").innerHTML=mats.map(x=>'<option value="'+esc(x)+'"></option>').join("");
+  suggestJournalMeeting();
 }
-
 function suggestJournalMeeting(){
-  const school=activeSchool(), cls=currentJournalClass(), subject=document.getElementById("journalSubject").value.trim();
-  if(!school||!cls||!subject||document.getElementById("journalEditId").value) return;
-  const entries=(school.journalEntries||[]).map(normalizeJournalEntry).filter(j=>journalKeyMatches(j,cls,subject,j.meeting,school));
-  const max=entries.reduce((n,j)=>Math.max(n,Number(j.meeting)||0),0);
-  document.getElementById("journalMeeting").value=max+1;
-  refreshJournalSuggestions();
+  const school=activeSchool();if(!school||document.getElementById("journalEditId").value)return;
+  const cls=school.classes.find(c=>c.id===document.getElementById("journalClass").value);const subject=document.getElementById("journalSubject").value.trim().toLowerCase();
+  if(!cls||!subject)return;
+  const nums=(school.journals||[]).filter(j=>j.grade===cls.grade&&j.group===cls.group&&j.subject.toLowerCase()===subject&&j.schoolYear===school.year&&j.semester===school.semester).map(j=>Number(j.meeting)||0);
+  document.getElementById("journalMeeting").value=Math.max(0,...nums)+1;
 }
-
 function resetJournalForm(){
-  document.getElementById("journalEditId").value="";
-  document.getElementById("journalDate").value=todayISO();
-  document.getElementById("journalSubject").value="";
-  document.getElementById("journalMeeting").value="1";
-  document.getElementById("journalMaterial").value="";
-  document.getElementById("journalActivities").value="";
-  document.getElementById("journalNotes").value="";
-  clearStatus("journalStatus");
-  refreshJournalSuggestions();
+  document.getElementById("journalEditId").value="";document.getElementById("journalFormTitle").textContent="Tambah Jurnal";
+  document.getElementById("journalDate").value=todayISO();document.getElementById("journalSubject").value="";document.getElementById("journalMeeting").value=1;document.getElementById("journalMaterial").value="";document.getElementById("journalActivities").value="";document.getElementById("journalNotes").value="";clearStatus("journalStatus");suggestJournalMeeting();
 }
-
 async function saveJournal(){
-  try{
-    const school=activeSchool(), cls=currentJournalClass();
-    const date=document.getElementById("journalDate").value;
-    const subject=document.getElementById("journalSubject").value.trim();
-    const meeting=Number(document.getElementById("journalMeeting").value);
-    const material=document.getElementById("journalMaterial").value.trim();
-    const activities=document.getElementById("journalActivities").value.trim();
-    const notes=document.getElementById("journalNotes").value.trim();
-    if(!school||!cls){statusMessage("journalStatus","Pilih sekolah dan kelas terlebih dahulu.","error");return;}
-    if(!date||!subject||!Number.isInteger(meeting)||meeting<1||!material||!activities){statusMessage("journalStatus","Lengkapi tanggal, mata pelajaran, nomor pertemuan, materi, dan kegiatan pembelajaran.","error");return;}
-    school.journalEntries=Array.isArray(school.journalEntries)?school.journalEntries.map(normalizeJournalEntry):[];
-    const editId=document.getElementById("journalEditId").value;
-    let entry=editId?school.journalEntries.find(j=>j.id===editId):null;
-    const duplicate=school.journalEntries.find(j=>j.id!==editId&&journalKeyMatches(j,cls,subject,meeting,school));
-    if(duplicate){
-      if(!confirm("Jurnal untuk kelas, mata pelajaran, dan nomor pertemuan ini sudah ada. Perbarui jurnal tersebut?")) return;
-      entry=duplicate;
-    }
-    const now=new Date().toISOString();
-    if(entry){Object.assign(entry,{date,grade:cls.grade,group:cls.group,subject,meeting,material,activities,notes,schoolYear:school.year,semester:school.semester,teacher:app.teacher?.name||"",updatedAt:now});}
-    else{entry={id:uid(),date,grade:cls.grade,group:cls.group,subject,meeting,material,activities,notes,schoolYear:school.year,semester:school.semester,teacher:app.teacher?.name||"",createdAt:now,updatedAt:now};school.journalEntries.push(entry);}
-    const ok=await saveApp();
-    if(ok){document.getElementById("journalEditId").value=entry.id;statusMessage("journalStatus","Jurnal mengajar berhasil disimpan.","ok");renderJournalHistory();}
-  }catch(error){console.error(error);statusMessage("journalStatus","Gagal menyimpan jurnal: "+error.message,"error");}
+  const school=activeSchool();if(!school){statusMessage("journalStatus","Pilih sekolah aktif terlebih dahulu.","error");return;}
+  const cls=school.classes.find(c=>c.id===document.getElementById("journalClass").value&&!c.archived);
+  const date=document.getElementById("journalDate").value,subject=document.getElementById("journalSubject").value.trim(),meeting=Number(document.getElementById("journalMeeting").value),material=document.getElementById("journalMaterial").value.trim(),activities=document.getElementById("journalActivities").value.trim();
+  if(!cls||!date||!subject||!Number.isInteger(meeting)||meeting<1||!material){statusMessage("journalStatus","Lengkapi tanggal, kelas, mata pelajaran, nomor pertemuan, dan materi pembelajaran.","error");return;}
+  school.journals=Array.isArray(school.journals)?school.journals:[];const id=document.getElementById("journalEditId").value;const now=new Date().toISOString();
+  const data={date,classId:cls.id,grade:cls.grade,group:cls.group,subject,meeting,material,activities,notes:document.getElementById("journalNotes").value.trim(),schoolYear:school.year,semester:school.semester,teacher:app.teacher?.name||"",updatedAt:now};
+  let j=school.journals.find(x=>x.id===id);
+  if(j)Object.assign(j,data);else school.journals.push({id:uid(),...data,createdAt:now});
+  if(await saveApp()){statusMessage("journalStatus",id?"Jurnal berhasil diperbarui.":"Jurnal berhasil disimpan.","ok");resetJournalForm();renderJournal();}
 }
-
 function editJournal(id){
-  const school=activeSchool();
-  const j=school&&(school.journalEntries||[]).map(normalizeJournalEntry).find(x=>x.id===id);
-  if(!j)return;
-  const cls=school.classes.find(c=>!c.archived&&c.grade===j.grade&&c.group===j.group);
-  if(!cls){statusMessage("journalStatus","Kelas untuk jurnal ini sudah tidak aktif atau tidak ditemukan.","error");return;}
-  document.getElementById("journalEditId").value=j.id;
-  document.getElementById("journalClass").value=cls.id;
-  document.getElementById("journalDate").value=j.date;
-  document.getElementById("journalSubject").value=j.subject;
-  document.getElementById("journalMeeting").value=j.meeting;
-  document.getElementById("journalMaterial").value=j.material;
-  document.getElementById("journalActivities").value=j.activities;
-  document.getElementById("journalNotes").value=j.notes;
-  refreshJournalSuggestions();
-  statusMessage("journalStatus","Mode edit: perbarui isi jurnal lalu tekan Simpan Jurnal.","ok");
-  document.getElementById("journal").scrollIntoView({behavior:"smooth",block:"start"});
+  const school=activeSchool();const j=school&&(school.journals||[]).find(x=>x.id===id);if(!j)return;
+  document.getElementById("journalEditId").value=j.id;document.getElementById("journalFormTitle").textContent="Edit Jurnal";document.getElementById("journalDate").value=j.date;
+  const cls=school.classes.find(c=>!c.archived&&c.grade===j.grade&&c.group===j.group);if(cls)document.getElementById("journalClass").value=cls.id;
+  document.getElementById("journalSubject").value=j.subject;document.getElementById("journalMeeting").value=j.meeting;document.getElementById("journalMaterial").value=j.material;document.getElementById("journalActivities").value=j.activities;document.getElementById("journalNotes").value=j.notes||"";document.getElementById("journalFormTitle").scrollIntoView({behavior:"smooth",block:"center"});
 }
-
+async function deleteJournal(id){
+  const school=activeSchool();if(!school||!confirm("Hapus jurnal mengajar ini?"))return;school.journals=(school.journals||[]).filter(j=>j.id!==id);if(await saveApp())renderJournal();
+}
 function renderJournalHistory(){
-  const school=activeSchool(), target=document.getElementById("journalHistory");
-  if(!school){target.innerHTML='<div class="empty">Pilih sekolah terlebih dahulu.</div>';return;}
-  const classId=document.getElementById("journalHistoryClass").value;
-  const subject=document.getElementById("journalHistorySubject").value.trim().toLowerCase();
-  const from=document.getElementById("journalFrom").value, to=document.getElementById("journalTo").value;
-  const entries=(school.journalEntries||[]).map(normalizeJournalEntry).filter(j=>{
-    const classMatch=!classId||school.classes.some(c=>c.id===classId&&c.grade===j.grade&&c.group===j.group);
-    return classMatch&&(!subject||j.subject.toLowerCase().includes(subject))&&(!from||j.date>=from)&&(!to||j.date<=to);
-  }).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||Number(b.meeting)-Number(a.meeting));
-  if(!entries.length){target.innerHTML='<div class="empty">Belum ada riwayat jurnal untuk filter ini.</div>';return;}
-  target.innerHTML='<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kelas</th><th>Mata Pelajaran</th><th>Pertemuan</th><th>Materi</th><th>Aksi</th></tr></thead><tbody>'+entries.map(j=>'<tr><td>'+esc(j.date)+'</td><td>'+esc(j.grade+' '+j.group)+'</td><td>'+esc(j.subject)+'</td><td>'+j.meeting+'</td><td>'+esc(j.material)+'</td><td><button class="small light" onclick="editJournal(\''+j.id+'\')">Edit</button></td></tr>').join('')+'</tbody></table></div>';
+  const school=activeSchool(),target=document.getElementById("journalHistory");if(!school){target.innerHTML='<div class="empty">Pilih sekolah terlebih dahulu.</div>';return;}
+  const classId=document.getElementById("journalHistoryClass").value,from=document.getElementById("journalFrom").value,to=document.getElementById("journalTo").value,q=document.getElementById("journalSearch").value.trim().toLowerCase();
+  const list=(school.journals||[]).map(normalizeJournal).filter(j=>(!classId||j.classId===classId||((school.classes.find(c=>c.id===classId)||{}).grade===j.grade&&(school.classes.find(c=>c.id===classId)||{}).group===j.group))&&(!from||j.date>=from)&&(!to||j.date<=to)&&(!q||(j.subject+" "+j.material+" "+j.activities).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt.localeCompare(a.createdAt));
+  if(!list.length){target.innerHTML='<div class="empty">Belum ada jurnal untuk filter ini.</div>';return;}
+  target.innerHTML='<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kelas</th><th>Mata Pelajaran</th><th>Pertemuan</th><th>Materi</th><th>Aksi</th></tr></thead><tbody>'+list.map(j=>'<tr><td>'+esc(j.date)+'</td><td>'+esc(j.grade+' '+j.group)+'</td><td>'+esc(j.subject)+'</td><td>'+j.meeting+'</td><td>'+esc(j.material)+'</td><td><button class="small light" onclick="editJournal(\''+j.id+'\')">Edit</button><button class="small danger" onclick="deleteJournal(\''+j.id+'\')">Hapus</button></td></tr>').join("")+'</tbody></table></div>';
 }
 
 function fillTeacherForm(){
@@ -1330,7 +1255,7 @@ function downloadBackup(){
     const backupData=saved ? JSON.parse(saved) : app;
     const backup={
       application:"Caswari Teacher",
-      formatVersion:6,
+      formatVersion:5,
       exportedAt:new Date().toISOString(),
       data:backupData
     };
@@ -1394,7 +1319,6 @@ function renderStorage(){
 
 loadApp();
 document.getElementById("attendanceDate").value=todayISO();
-document.getElementById("journalDate").value=todayISO();
 </script>
 </body>
 </html>
