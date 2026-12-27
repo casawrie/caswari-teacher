@@ -261,6 +261,7 @@ header{padding:14px}.school-switch{width:100%}
       <div class="field"><label>Mata Pelajaran</label><input id="attendanceSubject" list="sharedSubjectOptions" placeholder="Pilih atau ketik mata pelajaran"><datalist id="sharedSubjectOptions"></datalist></div>
       <div class="field"><label>Tanggal</label><input id="attendanceDate" type="date"></div>
       <div class="field"><label>Pertemuan ke-</label><input id="attendanceMeeting" type="number" min="1" step="1" value="1"></div>
+      <div class="field full"><label>Materi Pembelajaran</label><textarea id="attendanceMaterial" rows="2" placeholder="Tuliskan materi yang diajarkan pada pertemuan ini"></textarea></div>
     </div>
     <p class="hint">Tahun ajaran dan semester mengikuti pengaturan sekolah aktif. Satu absensi dicatat untuk satu kelas, mata pelajaran, tanggal, dan nomor pertemuan.</p>
     <div class="actions"><button class="light" onclick="loadAttendanceRoster()">Tampilkan Daftar Siswa</button><button class="light" onclick="markAllPresent()">Hadir Semua</button><button onclick="saveAttendance()">Simpan Absensi</button></div>
@@ -443,7 +444,7 @@ header{padding:14px}.school-switch{width:100%}
 </section>
 
 </main>
-<footer>Caswari Teacher</footer>
+<footer>CASWARI TEACHER</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -509,7 +510,7 @@ function normalizeAttendanceSession(a){
   a=a || {};
   return {
     id:String(a.id || uid()), date:String(a.date || ""), subject:String(a.subject || ""),
-    meeting:Number(a.meeting || 1), grade:String(a.grade || ""), group:String(a.group || ""),
+    meeting:Number(a.meeting || 1), material:String(a.material || ""), grade:String(a.grade || ""), group:String(a.group || ""),
     schoolYear:String(a.schoolYear || ""), semester:String(a.semester || ""),
     teacher:String(a.teacher || ""),
     records:Array.isArray(a.records) ? a.records.map(r=>({studentId:String(r.studentId || ""),status:["Hadir","Sakit","Izin","Alpa"].includes(r.status)?r.status:"Hadir"})) : [],
@@ -1210,6 +1211,7 @@ async function saveAttendance(){
     const subject=document.getElementById("attendanceSubject").value.trim();
     const date=document.getElementById("attendanceDate").value;
     const meeting=Number(document.getElementById("attendanceMeeting").value);
+    const material=document.getElementById("attendanceMaterial").value.trim();
     const selects=[...document.querySelectorAll('#attendanceRoster select[data-student-id]')];
     if(!school||!cls){statusMessage("attendanceStatus","Pilih sekolah dan kelas terlebih dahulu.","error");return;}
     if(!subject||!date||!Number.isInteger(meeting)||meeting<1){statusMessage("attendanceStatus","Lengkapi mata pelajaran, tanggal, dan nomor pertemuan.","error");return;}
@@ -1220,9 +1222,9 @@ async function saveAttendance(){
     school.attendanceSessions=Array.isArray(school.attendanceSessions)?school.attendanceSessions.map(normalizeAttendanceSession):[];
     let session=school.attendanceSessions.find(a=>attendanceKeyMatches(a,cls,subject,date,meeting,school));
     const now=new Date().toISOString();
-    if(session){session.records=records;session.updatedAt=now;}
+    if(session){session.records=records;session.material=material;session.updatedAt=now;}
     else{
-      session={id:uid(),date,subject,meeting,grade:cls.grade,group:cls.group,schoolYear:school.year,semester:school.semester,teacher:app.teacher?.name||"",records,createdAt:now,updatedAt:now};
+      session={id:uid(),date,subject,meeting,material,grade:cls.grade,group:cls.group,schoolYear:school.year,semester:school.semester,teacher:app.teacher?.name||"",records,createdAt:now,updatedAt:now};
       school.attendanceSessions.push(session);
     }
     const ok=await saveApp();
@@ -1240,6 +1242,7 @@ function editAttendance(id){
   document.getElementById("attendanceSubject").value=a.subject;
   document.getElementById("attendanceDate").value=a.date;
   document.getElementById("attendanceMeeting").value=a.meeting;
+  document.getElementById("attendanceMaterial").value=a.material||"";
   loadAttendanceRoster();
 }
 
@@ -1256,7 +1259,7 @@ function renderAttendanceHistory(){
     return classMatch&&(!from||a.date>=from)&&(!to||a.date<=to);
   }).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.createdAt.localeCompare(a.createdAt));
   if(!sessions.length){target.innerHTML='<div class="empty">Belum ada riwayat absensi untuk filter ini.</div>';return;}
-  target.innerHTML='<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kelas</th><th>Mata Pelajaran</th><th>Pertemuan</th><th>H</th><th>S</th><th>I</th><th>A</th><th>Aksi</th></tr></thead><tbody>'+sessions.map(a=>{const c={Hadir:0,Sakit:0,Izin:0,Alpa:0};a.records.forEach(r=>{if(c[r.status]!==undefined)c[r.status]++;});return '<tr><td>'+esc(a.date)+'</td><td>'+esc(a.grade+' '+a.group)+'</td><td>'+esc(a.subject)+'</td><td>'+a.meeting+'</td><td>'+c.Hadir+'</td><td>'+c.Sakit+'</td><td>'+c.Izin+'</td><td>'+c.Alpa+'</td><td><button class="small light" onclick="editAttendance(\''+a.id+'\')">Edit</button></td></tr>';}).join('')+'</tbody></table></div>';
+  target.innerHTML='<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kelas</th><th>Mata Pelajaran</th><th>Pertemuan</th><th>H</th><th>S</th><th>I</th><th>A</th><th>Aksi</th></tr></thead><tbody>'+sessions.map(a=>{const c={Hadir:0,Sakit:0,Izin:0,Alpa:0};a.records.forEach(r=>{if(c[r.status]!==undefined)c[r.status]++;});return '<tr><td>'+esc(a.date)+'</td><td>'+esc(a.grade+' '+a.group)+'</td><td>'+esc(a.subject)+'</td><td>'+a.meeting+'</td><td>'+c.Hadir+'</td><td>'+c.Sakit+'</td><td>'+c.Izin+'</td><td>'+c.Alpa+'</td><td><button class="small light" onclick="editAttendance(\''+a.id+'\')">Edit</button><button class="small" onclick="printAttendanceSession(\''+a.id+'\')">Cetak</button></td></tr>';}).join('')+'</tbody></table></div>';
 }
 
 function sharedSubjectList(school){
@@ -1608,6 +1611,98 @@ function renderStorage(){
 loadApp();
 document.getElementById("attendanceDate").value=todayISO();
 </script>
+<script>
+/* CASWARI TEACHER - MASTER REVISI tahap integrasi */
+(function(){
+  const $=id=>document.getElementById(id);
+  const safe=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function move(el,parent){if(el&&parent)parent.appendChild(el);}
+  function initMasterRevision(){
+    const nav=document.querySelector('body > nav');
+    if(!nav || $('masterRevisionReady')) return;
+    const mark=document.createElement('i');mark.id='masterRevisionReady';mark.hidden=true;document.body.appendChild(mark);
+    // Susunan menu utama sesuai kesepakatan.
+    nav.innerHTML=''+
+      '<button class="active" data-page="home" onclick="showPage(\'home\')">Beranda</button>'+
+      '<button data-page="schools" onclick="showPage(\'schools\')">Sekolah</button>'+
+      '<button data-page="classes" onclick="showPage(\'classes\')">Kelas</button>'+
+      '<button data-page="attendance" onclick="showPage(\'attendance\')">Absensi</button>'+
+      '<button data-page="journal" onclick="showPage(\'journal\')">Jurnal</button>'+
+      '<button data-page="tasks" onclick="showPage(\'tasks\')">Tugas</button>'+
+      '<button data-page="grades" onclick="showPage(\'grades\')">Penilaian</button>'+
+      '<button data-page="history" onclick="showPage(\'history\')">Riwayat</button>';
+    const switcher=document.querySelector('.school-switch');
+    const oldManage=switcher?.querySelector('button'); if(oldManage) oldManage.remove();
+    if(switcher){const gear=document.createElement('button');gear.className='gold';gear.type='button';gear.title='Pengaturan';gear.textContent='⚙';gear.onclick=()=>showPage('settings');switcher.appendChild(gear);}
+    // Pindahkan data siswa ke halaman Kelas.
+    const classes=$('classes'), students=$('students');
+    if(classes&&students){
+      const title=document.createElement('div');title.innerHTML='<h2 style="margin-top:22px">Data Siswa per Kelas</h2><p class="sub">Pilih kelas untuk mengelola siswa pada kelas tersebut.</p>';classes.appendChild(title);
+      [...students.children].forEach(ch=>classes.appendChild(ch));
+      students.remove();
+      const studentCard=$('studentFormTitle')?.closest('.card');
+      if(studentCard){studentCard.id='studentEntryCard';studentCard.style.display='none';}
+      const add=document.createElement('div');add.className='actions';add.innerHTML='<button type="button" onclick="toggleStudentEntry()">+ Tambah Siswa</button>'; 
+      const notice=$('studentSchoolNotice'); if(notice?.closest('.card')) notice.closest('.card').parentElement.insertBefore(add,notice.closest('.card'));
+    }
+    // Riwayat disatukan dalam satu menu, fungsi data lama tetap dipakai.
+    const main=$('grades')?.parentElement;
+    const history=document.createElement('section');history.id='history';history.className='page';history.innerHTML='<h2>Riwayat</h2><p class="sub">Pilih jenis catatan yang ingin ditinjau atau dicetak.</p><div class="card"><div class="field"><label>Jenis Riwayat</label><select id="historyType" onchange="switchHistoryType()"><option value="attendance">Absensi</option><option value="journal">Jurnal</option><option value="tasks">Tugas</option><option value="grades">Penilaian</option><option value="gradeReport">Rekap Nilai</option></select></div></div><div id="historyPanel"></div>';
+    if(main) main.insertBefore(history,$('settings'));
+    const panel=$('historyPanel');
+    const cards=[
+      ['attendance','attendanceHistory'],['journal','journalHistory'],['tasks','taskHistory'],['grades','gradeHistory'],['gradeReport','gradeReport']
+    ];
+    cards.forEach(([key,id])=>{const node=$(id);const card=node?.closest('.card');if(card){card.dataset.historyType=key;move(card,panel);}});
+    // Profil guru pindah ke Sekolah; Pengaturan hanya backup dan hapus data.
+    const settings=$('settings'), schoolPage=$('schools');
+    const teacherCard=$('teacherName')?.closest('.card');
+    if(teacherCard&&schoolPage){const heading=document.createElement('div');heading.innerHTML='<h3 style="margin:22px 0 12px">Data Guru</h3>';schoolPage.appendChild(heading);move(teacherCard,schoolPage);}
+    if(settings){const h=settings.querySelector('h2');if(h)h.textContent='Pengaturan';const sub=settings.querySelector('.sub');if(sub)sub.textContent='Pengelolaan backup dan penghapusan data.';}
+    // Sembunyikan isian wali kelas di Data Kelas; data lama tidak dihapus.
+    const note=$('classNote')?.closest('.field');if(note)note.style.display='none';
+    // Pengaturan hapus data dengan cakupan yang jelas.
+    const del=document.createElement('div');del.className='card';del.innerHTML='<h3>Hapus Data</h3><p class="hint">Pastikan backup terbaru sudah diunduh sebelum menghapus data.</p><div class="grid"><div class="field"><label>Jenis penghapusan</label><select id="deleteScope" onchange="updateDeleteScope()"><option value="school">Hapus Sekolah</option><option value="class">Hapus Kelas</option><option value="all">Hapus Semua</option></select></div><div class="field" id="deleteSchoolWrap"><label>Sekolah</label><select id="deleteSchoolSelect"></select></div><div class="field" id="deleteClassWrap" style="display:none"><label>Kelas / Rombel</label><select id="deleteClassSelect"></select></div></div><div class="actions"><button class="danger" onclick="performScopedDelete()">Hapus Data Terpilih</button></div><div id="deleteStatus" class="status"></div>';
+    const storageCard=$('storageInfo')?.closest('.card'); if(storageCard)settings.appendChild(storageCard);settings.appendChild(del);
+    refreshDeleteChoices();
+    // Materi absensi dan nomor pertemuan otomatis yang tetap dapat diedit.
+    const ac=$('attendanceClass'),as=$('attendanceSubject'),am=$('attendanceMeeting');
+    const auto=()=>{if(!ac||!as||!am)return;const school=activeSchool();if(!school)return;const cls=school.classes.find(c=>c.id===ac.value);const subject=as.value.trim().toLowerCase();if(!cls||!subject)return;
+      const nums=(school.attendanceSessions||[]).filter(a=>a.grade===cls.grade&&a.group===cls.group&&String(a.subject||'').trim().toLowerCase()===subject&&a.schoolYear===school.year&&a.semester===school.semester).map(a=>Number(a.meeting)||0);
+      const roster=$('attendanceRoster');const editing=roster?.dataset.sessionId;if(!editing)am.value=Math.max(0,...nums)+1;
+    };
+    const updateAuto=()=>{const roster=$('attendanceRoster');if(roster)roster.dataset.sessionId='';auto();};ac?.addEventListener('change',updateAuto);as?.addEventListener('change',updateAuto);as?.addEventListener('blur',updateAuto);
+    // Update default meeting after subject/class selection and on initial load.
+    setTimeout(auto,0);
+    const originalRenderAttendance=window.renderAttendance;
+    window.renderAttendance=function(){originalRenderAttendance();setTimeout(auto,0);};
+    // Expand dashboard summary for active school only.
+    const home=$('home');if(home){const stats=home.querySelector('.stat-grid');if(stats){const addStat=(label,id)=>{const d=document.createElement('div');d.className='stat';d.innerHTML=label+'<strong id="'+id+'">0</strong>';stats.appendChild(d);};addStat('Jumlah siswa','masterStudentCount');addStat('Kehadiran tersimpan','masterAttendanceCount');addStat('Jurnal mengajar','masterJournalCount');addStat('Tugas','masterTaskCount');}}
+    const originalRenderAll=window.renderAll;window.renderAll=function(){originalRenderAll();if(window.refreshDeleteChoices)window.refreshDeleteChoices();};
+    const originalHome=window.renderHome;window.renderHome=function(){originalHome();const s=activeSchool();if($('masterStudentCount'))$('masterStudentCount').textContent=s?(s.students||[]).length:0;if($('masterAttendanceCount'))$('masterAttendanceCount').textContent=s?(s.attendanceSessions||[]).length:0;if($('masterJournalCount'))$('masterJournalCount').textContent=s?(s.journals||[]).length:0;if($('masterTaskCount'))$('masterTaskCount').textContent=s?(s.tasks||[]).length:0;};
+    // Responsif: menu satu baris, dashboard ringkas.
+    const css=document.createElement('style');css.textContent=`
+      header{padding:12px 18px}.school-switch{margin-left:auto}.school-switch select{max-width:230px}
+      nav{flex-wrap:nowrap;white-space:nowrap;scrollbar-width:thin}nav button{flex:0 0 auto;padding:9px 12px}
+      #classes .card{margin-bottom:12px}#studentEntryCard{border:2px solid #E8C978}
+      #historyPanel>.card{margin-top:12px}#historyPanel>.card[hidden]{display:none}
+      @media(max-width:650px){header{padding:10px} .brand h1{font-size:17px}.logo{width:36px;height:36px}.school-switch{width:auto}.school-switch select{max-width:155px;min-width:100px}nav{padding:6px 8px;gap:4px}nav button{font-size:12px;padding:8px 10px}main{padding:11px}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:10px}.stat strong{font-size:18px}}
+      @media print{.no-print,nav,header button,.actions{display:none!important}}
+    `;document.head.appendChild(css);
+    // Re-render menu states after DOM has moved.
+    window.switchHistoryType();
+    renderAll();
+  }
+  window.toggleStudentEntry=function(){const card=$('studentEntryCard');if(card){card.style.display=card.style.display==='none'?'block':'none';if(card.style.display==='block')card.scrollIntoView({behavior:'smooth',block:'start'});}};
+  window.switchHistoryType=function(){const key=$('historyType')?.value||'attendance';document.querySelectorAll('#historyPanel [data-history-type]').forEach(el=>{el.hidden=el.dataset.historyType!==key;});if(key==='attendance')renderAttendanceHistory();if(key==='journal')renderJournalHistory();if(key==='tasks')renderTaskHistory();if(key==='grades')renderGradeHistory();if(key==='gradeReport')renderGradeReport();};
+  window.refreshDeleteChoices=function(){const ss=$('deleteSchoolSelect');if(!ss)return;ss.innerHTML=(app.schools||[]).map(s=>'<option value="'+safe(s.id)+'">'+safe(s.name)+'</option>').join('')||'<option value="">Belum ada sekolah</option>';updateDeleteScope();};
+  window.updateDeleteScope=function(){const scope=$('deleteScope')?.value||'school';$('deleteSchoolWrap').style.display=scope==='all'?'none':'block';$('deleteClassWrap').style.display=scope==='class'?'block':'none';const s=app.schools.find(x=>x.id===$('deleteSchoolSelect')?.value);const cs=$('deleteClassSelect');if(cs)cs.innerHTML=(s?.classes||[]).filter(c=>!c.archived).map(c=>'<option value="'+safe(c.id)+'">'+safe(classLabel(c))+'</option>').join('')||'<option value="">Belum ada kelas</option>';};
+  window.performScopedDelete=async function(){const scope=$('deleteScope').value;const sid=$('deleteSchoolSelect').value;const s=app.schools.find(x=>x.id===sid);if(scope==='all'){if(!confirm('HAPUS SEMUA data seluruh sekolah, guru, siswa, absensi, jurnal, tugas, dan penilaian? Tindakan ini tidak dapat dibatalkan. Unduh backup terlebih dahulu.'))return;if(!confirm('Konfirmasi terakhir: seluruh data aplikasi akan dihapus. Lanjutkan?'))return;app={teacher:{name:'',number:'',phone:'',email:''},schools:[],activeSchoolId:null};fillTeacherForm();await saveApp();statusMessage('deleteStatus','Seluruh data aplikasi telah dihapus.','ok');return;}if(!s)return;if(scope==='school'){if(!confirm('Hapus sekolah "'+s.name+'" beserta seluruh data khusus sekolah ini? Pastikan backup sudah diunduh.'))return;app.schools=app.schools.filter(x=>x.id!==sid);if(app.activeSchoolId===sid)app.activeSchoolId=app.schools[0]?.id||null;await saveApp();refreshDeleteChoices();statusMessage('deleteStatus','Sekolah dan seluruh data sekolah tersebut telah dihapus.','ok');return;}const cid=$('deleteClassSelect').value;const c=s.classes.find(x=>x.id===cid);if(!c)return;if(!confirm('Hapus kelas '+classLabel(c)+' beserta siswa dan seluruh catatan pembelajaran kelas ini?'))return;const ids=new Set(s.students.filter(st=>st.grade===c.grade&&st.group===c.group).map(st=>st.id));s.classes=s.classes.filter(x=>x.id!==cid);s.students=s.students.filter(st=>!(st.grade===c.grade&&st.group===c.group));s.attendanceSessions=(s.attendanceSessions||[]).filter(a=>!(a.grade===c.grade&&a.group===c.group));s.journals=(s.journals||[]).filter(a=>!(a.grade===c.grade&&a.group===c.group));s.tasks=(s.tasks||[]).filter(a=>a.classId!==cid&&!(a.grade===c.grade&&a.group===c.group));s.gradeEntries=(s.gradeEntries||[]).filter(a=>a.classId!==cid&&!(a.grade===c.grade&&a.group===c.group));await saveApp();refreshDeleteChoices();statusMessage('deleteStatus','Kelas, siswa, dan catatan terkait telah dihapus.','ok');};
+  window.printAttendanceSession=function(id){const s=activeSchool();const a=s&&(s.attendanceSessions||[]).map(normalizeAttendanceSession).find(x=>x.id===id);if(!s||!a)return;const counts={Hadir:0,Izin:0,Sakit:0,Alpa:0};a.records.forEach(r=>{if(counts[r.status]!==undefined)counts[r.status]++;});const names=new Map((s.students||[]).map(st=>[st.id,st.name]));const d=new Date();const dateText=d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});const rows=a.records.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+safe(names.get(r.studentId)||'Siswa dihapus')+'</td><td>'+safe(r.status)+'</td></tr>').join('');const w=window.open('','_blank');if(!w){alert('Izinkan pop-up untuk mencetak laporan.');return;}w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Absensi Per Pertemuan</title><style>body{font:12px Arial;color:#111;margin:18mm}h2,h3{text-align:center;margin:4px}p{margin:5px 0}.meta{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:18px 0}.material{border:1px solid #777;padding:10px;margin:12px 0}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #777;padding:7px;text-align:left}th{background:#eee}.sum{display:flex;gap:18px;margin-top:12px}.sign{display:flex;justify-content:space-between;margin-top:55px;text-align:center}.sign div{width:30%}footer{text-align:right;margin-top:45px;color:#777}@page{size:A4;margin:13mm}</style></head><body><h2>LAPORAN KEHADIRAN SISWA</h2><h3>ABSENSI PER PERTEMUAN</h3><p style="text-align:center"><b>'+safe(s.name)+'</b><br>'+safe(s.address||'')+'</p><hr><div class="meta"><div><b>Kelas:</b> '+safe(a.grade+' '+a.group)+'</div><div><b>Mata Pelajaran:</b> '+safe(a.subject)+'</div><div><b>Pertemuan ke-:</b> '+a.meeting+'</div><div><b>Tanggal:</b> '+safe(a.date)+'</div><div><b>Tahun Ajaran:</b> '+safe(a.schoolYear)+'</div><div><b>Semester:</b> '+safe(a.semester)+'</div></div><div class="material"><b>Materi Pembelajaran</b><p>'+safe(a.material||'-')+'</p></div><table><thead><tr><th style="width:45px">No.</th><th>Nama Siswa</th><th style="width:140px">Keterangan</th></tr></thead><tbody>'+rows+'</tbody></table><div class="sum"><span>Hadir: '+counts.Hadir+'</span><span>Izin: '+counts.Izin+'</span><span>Sakit: '+counts.Sakit+'</span><span>Alpa: '+counts.Alpa+'</span><span>Total: '+a.records.length+'</span></div><p style="text-align:right;margin-top:28px">'+safe(s.address||'')+', '+dateText+'</p><div class="sign"><div>Mengetahui,<br>Kepala Sekolah<br><br><br><u>'+safe(s.principal||'................................')+'</u></div><div>Guru Mata Pelajaran<br><br><br><br><u>'+safe(a.teacher||app.teacher?.name||'................................')+'</u></div><div>Wali Kelas<br><br><br><br><u>................................</u></div></div><footer>CASWARI TEACHER</footer><script>window.onload=()=>window.print()<\/script></body></html>');w.document.close();};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initMasterRevision);else setTimeout(initMasterRevision,0);
+})();
+</script>
+
 <div id="taskCameraModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:18px">
   <div style="background:#fff;border-radius:16px;padding:16px;width:min(680px,100%);text-align:center">
     <h3 style="margin-top:0">Ambil Foto Tugas</h3>
