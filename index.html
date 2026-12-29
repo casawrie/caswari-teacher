@@ -41,7 +41,10 @@ function ensureSchoolPeriods(raw){
 }
 function periodData(raw,key=raw.activePeriodKey){return raw.periods?.[key]||null}
 function actionIcon(type){return type==='edit'?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>'}function actionButton(type,onclick,label){let title=label||(type==='edit'?'Edit':'Hapus');return `<button type="button" class="small ${type==='edit'?'secondary':'danger'} icon-btn" title="${title}" aria-label="${title}" onclick="${onclick}">${actionIcon(type)}</button>`}
-function school(){let raw=db.schools[activeSchool]||null;if(!raw)return null;ensureSchoolPeriods(raw);raw.headNip=raw.headNip||'';raw.teachers=raw.teachers||[];raw.teachers.forEach(t=>{t.nip=t.nip||''});let pd=periodData(raw);['classes','attendance','assessments'].forEach(k=>{let d=Object.getOwnPropertyDescriptor(raw,k);if(d?.get||d?.set)delete raw[k];Object.defineProperty(raw,k,{configurable:true,enumerable:false,get(){return periodData(raw)[k]},set(v){periodData(raw)[k]=v}})});return raw}
+function school(){let raw=db.schools[activeSchool]||null;if(!raw)return null;ensureSchoolPeriods(raw);raw.headNip=raw.headNip||'';raw.teachers=raw.teachers||[];raw.teachers.forEach(t=>{
+  if(!t.id) t.id=uid();
+  t.nip=t.nip||'';
+});let pd=periodData(raw);['classes','attendance','assessments'].forEach(k=>{let d=Object.getOwnPropertyDescriptor(raw,k);if(d?.get||d?.set)delete raw[k];Object.defineProperty(raw,k,{configurable:true,enumerable:false,get(){return periodData(raw)[k]},set(v){periodData(raw)[k]=v}})});return raw}
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
 function blankSchool(name=''){let s={id:uid(),name,npsn:'',level:'',address:'',head:'',headNip:'',year:'',semester:'',teachers:[],subjects:[],subjectTeachers:[],periods:{},activePeriodKey:''};return s}
 function current(){return school()}
