@@ -41,10 +41,28 @@ function ensureSchoolPeriods(raw){
 }
 function periodData(raw,key=raw.activePeriodKey){return raw.periods?.[key]||null}
 function actionIcon(type){return type==='edit'?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>'}function actionButton(type,onclick,label){let title=label||(type==='edit'?'Edit':'Hapus');return `<button type="button" class="small ${type==='edit'?'secondary':'danger'} icon-btn" title="${title}" aria-label="${title}" onclick="${onclick}">${actionIcon(type)}</button>`}
-function school(){let raw=db.schools[activeSchool]||null;if(!raw)return null;ensureSchoolPeriods(raw);raw.headNip=raw.headNip||'';raw.teachers=raw.teachers||[];raw.teachers.forEach(t=>{
-  if(!t.id) t.id=uid();
-  t.nip=t.nip||'';
-});let pd=periodData(raw);['classes','attendance','assessments'].forEach(k=>{let d=Object.getOwnPropertyDescriptor(raw,k);if(d?.get||d?.set)delete raw[k];Object.defineProperty(raw,k,{configurable:true,enumerable:false,get(){return periodData(raw)[k]},set(v){periodData(raw)[k]=v}})});return raw}
+function school(){let raw=db.schools[activeSchool]||null;if(!raw)return null;ensureSchoolPeriods(raw);raw.headNip=raw.headNip||'';raw.teachers=raw.teachers||[];function teacherModal(id=''){
+  let s=school();
+  let t=id?s.teachers.find(x=>String(x.id)===String(id)):null;
+  if(id&&!t)return toast('Data guru tidak ditemukan');
+
+  t=t||{name:'',title:'',nip:''};
+
+  modal(`<h3>${id?'Edit':'Tambah'} Guru</h3>
+  <div class="field"><label>Nama Guru</label>
+  <input id="teacherName" value="${esc(t.name)}"></div>
+  <div class="grid">
+    <div class="field"><label>Gelar/Jabatan (opsional)</label>
+    <input id="teacherTitle" value="${esc(t.title)}"></div>
+    <div class="field"><label>NIP (opsional)</label>
+    <input id="teacherNip" value="${esc(t.nip||'')}"></div>
+  </div>
+  <div class="actions">
+    <button onclick="saveTeacher('${id}')">Simpan</button>
+    <button class="secondary" onclick="closeModal()">Batal</button>
+  </div>`);
+}
+                  let pd=periodData(raw);['classes','attendance','assessments'].forEach(k=>{let d=Object.getOwnPropertyDescriptor(raw,k);if(d?.get||d?.set)delete raw[k];Object.defineProperty(raw,k,{configurable:true,enumerable:false,get(){return periodData(raw)[k]},set(v){periodData(raw)[k]=v}})});return raw}
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
 function blankSchool(name=''){let s={id:uid(),name,npsn:'',level:'',address:'',head:'',headNip:'',year:'',semester:'',teachers:[],subjects:[],subjectTeachers:[],periods:{},activePeriodKey:''};return s}
 function current(){return school()}
@@ -61,7 +79,36 @@ function editIdentity(){let s=school();modal(`<h3>Edit Identitas Sekolah</h3><di
 function saveIdentity(){let s=school(),year=v('fYear').trim(),semester=v('fSemester');if(!year||!semester)return toast('Tahun Pelajaran dan Semester wajib diisi');let oldKey=s.activePeriodKey;if(!switchActivePeriod(year,semester))return;Object.assign(s,{name:v('fName'),npsn:v('fNpsn'),level:v('fLevel'),address:v('fAddress'),head:v('fHead'),headNip:v('fHeadNip')});closeModal();persist();toast(oldKey===s.activePeriodKey?'Identitas sekolah disimpan':'Periode baru berhasil diaktifkan')}
 function openSchoolModal(){modal(`<h3>Tambah Sekolah</h3><div class="field"><label>Nama Sekolah</label><input id="newSchoolName" placeholder="Nama sekolah"></div><div class="field"><label>Jenjang</label><select id="newSchoolLevel"><option value="">Pilih jenjang</option><option>TK/RA</option><option>SD/MI</option><option>SMP/MTs</option><option>SMA/MA/SMK</option></select></div><div class="grid"><div class="field"><label>Tahun Pelajaran</label><input id="newSchoolYear" placeholder="2026/2027"></div><div class="field"><label>Semester</label><select id="newSchoolSemester"><option value="">Pilih semester</option><option>Ganjil</option><option>Genap</option></select></div></div><div class="actions"><button onclick="createSchool()">Simpan Sekolah</button><button class="secondary" onclick="closeModal()">Batal</button></div>`)}function createSchool(){let name=v('newSchoolName').trim();if(!name)return toast('Masukkan nama sekolah');let s=blankSchool(name),year=v('newSchoolYear').trim(),semester=v('newSchoolSemester');if(!year||!semester)return toast('Isi tahun pelajaran dan semester');s.level=v('newSchoolLevel');s.year=year;s.semester=semester;s.activePeriodKey=periodKey(year,semester);s.periods[s.activePeriodKey]={year,semester,classes:[],attendance:[],assessments:[]};db.schools[s.id]=s;activeSchool=s.id;db.active=s.id;closeModal();persist();toast('Sekolah berhasil ditambahkan')}
 function classesPage(){let s=school();if(!periodConfigured(s))return `<h1>Kelas</h1><section class="panel"><div class="notice">Tentukan Tahun Pelajaran dan Semester aktif terlebih dahulu melalui menu Sekolah. Data lama tetap tersimpan sebagai arsip.</div><button onclick="page='school';render();editIdentity()">Atur Periode Aktif</button></section>`;return `<h1>Kelas</h1><section class="panel"><div class="row"><h2>Daftar Kelas</h2><button onclick="classModal()">＋ Tambah Kelas</button></div>${s.classes.length?s.classes.map(c=>`<div class="class-card"><div class="class-head"><button class="class-toggle" onclick="toggleClass('${c.id}')">${expandedClass===c.id?'▾':'▸'} &nbsp;${esc(c.name)} <span class="muted">(${c.students.length} siswa)</span></button><span class="actions"><button class="small gold" onclick="studentModal('${c.id}')">＋ Tambah Siswa</button>${actionButton('edit', "classModal('${c.id}')")}${actionButton('delete', "deleteClass('${c.id}')")}</span></div>${expandedClass===c.id?`<div class="class-body"><div class="row"><span class="muted">Wali Kelas: ${esc(teacherName(c.homeroom)||'Belum ditentukan')}</span></div>${c.students.length?c.students.map(st=>`<div class="studentrow"><span><b>${esc(st.name)}</b><span class="muted"> · ${esc(st.nis||'-')} · ${esc(st.gender||'-')}</span></span><span class="actions">${actionButton('edit', "studentModal('${c.id}','${st.id}')")}${actionButton('delete', "deleteStudent('${c.id}','${st.id}')")}</span></div>`).join(''):'<p class="muted">Belum ada siswa di kelas ini.</p>'}</div>`:''}</div>`).join(''):'<p class="muted">Belum ada kelas. Klik Tambah Kelas untuk memulai.</p>'}</section>`}function toggleClass(id){expandedClass=expandedClass===id?'':id;render()}function classModal(id=''){let c=school().classes.find(x=>x.id===id)||{name:'',homeroom:''};modal(`<h3>${id?'Edit':'Tambah'} Kelas</h3><div class="field"><label>Nama Kelas</label><input id="className" value="${esc(c.name)}" placeholder="Contoh: Kelas 1A"></div><div class="field"><label>Wali Kelas</label><select id="classHomeroom"><option value="">Belum ditentukan</option>${school().teachers.map(t=>`<option value="${t.id}" ${c.homeroom===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div><div class="actions"><button onclick="saveClass('${id}')">Simpan</button><button class="secondary" onclick="closeModal()">Batal</button></div>`)}function saveClass(id){let name=v('className').trim();if(!name)return toast('Nama kelas wajib diisi');let s=school(),c=s.classes.find(x=>x.id===id);if(c)Object.assign(c,{name,homeroom:v('classHomeroom')});else s.classes.push({id:uid(),name,homeroom:v('classHomeroom'),students:[]});closeModal();persist();toast('Data kelas disimpan')}function deleteClass(id){if(confirm('Hapus kelas beserta data siswa di dalamnya?')){let s=school();s.classes=s.classes.filter(c=>c.id!==id);s.attendance=s.attendance.filter(a=>a.classId!==id);s.assessments=s.assessments.filter(a=>a.classId!==id);expandedClass='';persist();toast('Kelas dihapus')}}function studentModal(cid,sid=''){let c=school().classes.find(x=>x.id===cid),st=c.students.find(x=>x.id===sid)||{name:'',nis:'',gender:''};modal(`<h3>${sid?'Edit':'Tambah'} Siswa — ${esc(c.name)}</h3><div class="field"><label>Nama Siswa</label><input id="studentName" value="${esc(st.name)}"></div><div class="field"><label>NIS/NISN (opsional)</label><input id="studentNis" value="${esc(st.nis)}"></div><div class="field"><label>Jenis Kelamin</label><select id="studentGender"><option value="">Pilih</option><option ${st.gender==='Laki-laki'?'selected':''}>Laki-laki</option><option ${st.gender==='Perempuan'?'selected':''}>Perempuan</option></select></div><div class="actions"><button onclick="saveStudent('${cid}','${sid}')">Simpan</button><button class="secondary" onclick="closeModal()">Batal</button></div>`)}function saveStudent(cid,sid){let c=school().classes.find(x=>x.id===cid),name=v('studentName').trim();if(!name)return toast('Nama siswa wajib diisi');let st=c.students.find(x=>x.id===sid);if(st)Object.assign(st,{name,nis:v('studentNis'),gender:v('studentGender')});else c.students.push({id:uid(),name,nis:v('studentNis'),gender:v('studentGender')});closeModal();expandedClass=cid;persist();toast('Data siswa disimpan')}function deleteStudent(cid,sid){if(confirm('Hapus siswa ini?')){let c=school().classes.find(x=>x.id===cid);c.students=c.students.filter(x=>x.id!==sid);persist();toast('Siswa dihapus')}}
-function teacherName(id){return school().teachers.find(t=>t.id===id)?.name||'-'}function teacherNip(id){return school().teachers.find(t=>t.id===id)?.nip||''}function teacherModal(id=''){let t=school().teachers.find(x=>x.id===id)||{name:'',title:'',nip:''};modal(`<h3>${id?'Edit':'Tambah'} Guru</h3><div class="field"><label>Nama Guru</label><input id="teacherName" value="${esc(t.name)}"></div><div class="grid"><div class="field"><label>Gelar/Jabatan (opsional)</label><input id="teacherTitle" value="${esc(t.title)}"></div><div class="field"><label>NIP (opsional)</label><input id="teacherNip" value="${esc(t.nip||'')}" placeholder="Masukkan NIP jika ada"></div></div><div class="actions"><button onclick="saveTeacher('${id}')">Simpan</button><button class="secondary" onclick="closeModal()">Batal</button></div>`)}function saveTeacher(id){let name=v('teacherName').trim();if(!name)return toast('Nama guru wajib diisi');let s=school(),t=s.teachers.find(x=>x.id===id),data={name,title:v('teacherTitle'),nip:v('teacherNip')};if(t)Object.assign(t,data);else s.teachers.push({id:uid(),...data});closeModal();persist();toast('Data guru disimpan')}
+function teacherName(id){return school().teachers.find(t=>t.id===id)?.name||'-'}function teacherNip(id){return school().teachers.find(t=>t.id===id)?.nip||''}
+function teacherModal(id=''){
+  let s=school();
+  let t=id?s.teachers.find(x=>String(x.id)===String(id)):null;
+
+  if(id&&!t)return toast('Data guru tidak ditemukan');
+
+  t=t||{name:'',title:'',nip:''};
+
+  modal(`<h3>${id?'Edit':'Tambah'} Guru</h3>
+  <div class="field">
+    <label>Nama Guru</label>
+    <input id="teacherName" value="${esc(t.name)}">
+  </div>
+  <div class="grid">
+    <div class="field">
+      <label>Gelar/Jabatan (opsional)</label>
+      <input id="teacherTitle" value="${esc(t.title)}">
+    </div>
+    <div class="field">
+      <label>NIP (opsional)</label>
+      <input id="teacherNip" value="${esc(t.nip||'')}">
+    </div>
+  </div>
+  <div class="actions">
+    <button onclick="saveTeacher('${id}')">Simpan</button>
+    <button class="secondary" onclick="closeModal()">Batal</button>
+  </div>`);
+}
+function saveTeacher(id){let name=v('teacherName').trim();if(!name)return toast('Nama guru wajib diisi');let s=school(),t=s.teachers.find(x=>x.id===id),data={name,title:v('teacherTitle'),nip:v('teacherNip')};if(t)Object.assign(t,data);else s.teachers.push({id:uid(),...data});closeModal();persist();toast('Data guru disimpan')}
 function delTeacher(id){
   if(!confirm('Hapus data guru?')) return;
   let s=school();
