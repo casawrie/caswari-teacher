@@ -12,6 +12,16 @@
 
 .saved-records{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}.saved-records h3{margin:0 0 9px;font-size:15px}.saved-record-scroll{display:flex;flex-direction:column;gap:7px;overflow-x:auto}.saved-record-row{display:flex;align-items:center;gap:12px;min-width:520px;padding:9px 11px;border:1px solid #e1e9e2;border-radius:12px;background:#fbfdfb}.saved-record-row>div{display:flex;flex-direction:column;gap:3px;min-width:0}.saved-record-row small{font-size:10px;color:#77827a}.saved-record-row strong{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.saved-record-date{flex:0 0 105px}.saved-record-meeting{flex:0 0 90px}.saved-record-material{flex:1 1 auto}.saved-record-actions{flex:0 0 auto;flex-direction:row!important;align-items:center;gap:5px!important}.printer-only{display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:36px;padding:7px 10px}.printer-only svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.print-option-list{display:flex;flex-direction:column;gap:9px;margin:16px 0}.print-option{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);text-align:left}.print-option:hover{border-color:var(--green);background:#f7fbf8}.print-option>span:last-child{display:flex;flex-direction:column;gap:3px}.print-option small{font-size:11px;color:var(--muted)}.print-option-icon{width:42px;height:42px;flex:0 0 42px;border-radius:11px;background:#eaf4ed;color:var(--green);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}.print-option-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:600px){.saved-record-row{gap:8px;padding:8px}.saved-record-date{flex-basis:92px}.saved-record-meeting{flex-basis:78px}.saved-record-material{min-width:125px}.saved-record-scroll{padding-bottom:4px}}
+@media print {
+  .footerprint {
+    color: #b58a3a !important;
+  }
+
+  .footerprint .school {
+    color: #888 !important;
+    font-style: italic !important;
+  }
+}
 </style></head><body>
 <header class="top"><div class="brand"><div class="logo">CT</div><div>CASWARI TEACHER<small style="display:block;font-weight:400;opacity:.8;letter-spacing:0">Aplikasi Kehadiran Siswa</small></div></div><div class="schoolpick"><select id="schoolSelect" aria-label="Pilih sekolah"></select><span>▾</span><button class="small secondary" onclick="openSchoolModal()">＋</button></div></header>
 <div class="wrap"><nav class="nav" id="nav"><button data-page="home" class="active">Beranda</button><button data-page="school">Sekolah</button><button data-page="classes">Kelas</button><button data-page="attendance">Absensi</button><button data-page="assessment">Penilaian</button><button data-page="history">Riwayat</button><button data-page="settings" title="Pengaturan">⚙</button></nav><div id="periodRibbon" class="period-ribbon"></div><main id="main"></main></div><div class="toast" id="toast"></div><div id="modalRoot"></div>
