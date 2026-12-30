@@ -50,11 +50,19 @@ function school(){
   raw.headNip=raw.headNip||'';
   raw.teachers=raw.teachers||[];
 
-  raw.teachers.forEach(t=>{
-    if(!t.id)t.id=uid();
-    t.nip=t.nip||'';
-  });
+ let teacherIdsChanged=false;
 
+raw.teachers.forEach(t=>{
+  if(!t.id){
+    t.id=uid();
+    teacherIdsChanged=true;
+  }
+  t.nip=t.nip||'';
+});
+
+if(teacherIdsChanged){
+  localStorage.setItem(KEY,JSON.stringify(db));
+}
   let pd=periodData(raw);
 
   ['classes','attendance','assessments'].forEach(k=>{
