@@ -326,7 +326,12 @@ async function exportHistoryJpg(){
 
   let clone=target.cloneNode(true);
   clone.style.cssText+='width:1050px;max-width:none;background:#fff;color:#000;padding:24px;box-sizing:border-box;';
-
+clone.querySelectorAll('.reporthead, .reporthead-inner, .report-identity, .report-logo, .report-title').forEach(el=>{
+ el.style.display='block';
+ el.style.visibility='visible';
+ el.style.opacity='1';
+ el.style.color='#000';
+});
   wrapper.appendChild(clone);
   document.body.appendChild(wrapper);
 
@@ -390,7 +395,7 @@ function longDate(value){
  let meetingSelect=document.getElementById('hMeeting'),meetingNums=[...new Set(baseArr.map(x=>Number(x.meeting)).filter(Number.isFinite))].sort((a,b)=>a-b);
  if(meetingSelect){let wanted=histMeeting[histTab];if(wanted&&!meetingNums.some(n=>String(n)===String(wanted)))histMeeting[histTab]='';meetingSelect.innerHTML='<option value="">Pilih pertemuan</option>'+meetingNums.map(n=>`<option value="${n}" ${String(histMeeting[histTab])===String(n)?'selected':''}>Pertemuan ke-${n}</option>`).join('');meetingSelect.value=histMeeting[histTab]||''}
  let arr=histPrintMode[histTab]==='one'?(histMeeting[histTab]?baseArr.filter(x=>Number(x.meeting)===Number(histMeeting[histTab])):[]):baseArr;
- let html=`<div class="reporthead"><div class="reporthead-inner">${s.logo?`<img class="report-logo" src="${s.logo}" alt="Logo sekolah">`:''}<div class="report-identity"><h2>${esc(s.name)}</h2><div><i>NPSN: ${esc(s.npsn||'-')}</i></div><div><i>${esc(s.address||'-')}</i></div><div><i>${esc(pd.year||'-')} / ${esc(pd.semester||'-')}</i></div></div></div><div class="report-title"><h3>${isA?'REKAPITULASI ABSENSI':'REKAPITULASI PENILAIAN'}</h3></div></div><div class="print-kicker">${isA?'Riwayat Absensi':'Riwayat Penilaian'}</div>`;
+ let html=`<div class="reporthead"><div class="reporthead-inner">${s.logo?`<img class="report-logo" src="${s.logo}" alt="Logo sekolah">`:''}<div class="report-identity"><h2>${esc(s.name)}</h2><div><i>NPSN: ${esc(s.npsn||'-')}</i></div><div><i>${esc(s.address||'-')}</i></div><div><i>Tahun Pelajaran ${esc(pd.year||'-')} / ${esc(pd.semester||'-')}</i></div></div></div><div class="report-title"><h3>${isA?'REKAPITULASI ABSENSI':'REKAPITULASI PENILAIAN'}</h3></div></div><div class="print-kicker">${isA?'Riwayat Absensi':'Riwayat Penilaian'}</div>`;
  if(!arr.length)html+='<p>Belum ada data pada filter yang dipilih.</p>';
  else {
   let groups={};arr.forEach(a=>{let k=a.classId+'|'+a.subject;(groups[k] ||= []).push(a)});
