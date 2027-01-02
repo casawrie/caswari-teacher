@@ -302,8 +302,83 @@ function openPrintOptions(){histMode[histTab]='print';document.querySelectorAll(
 function printOrientation(){let wide=[...document.querySelectorAll('.multi-meeting')].some(t=>t.querySelectorAll('thead th').length>=10);let style=document.getElementById('dynamicPrintPageStyle');if(!style){style=document.createElement('style');style.id='dynamicPrintPageStyle';document.head.appendChild(style)}style.textContent=`@media print{@page{size:A4 ${wide?'landscape':'portrait'};margin:12mm}}`;return wide}
 function printAsPdf(){let old=document.title;printOrientation();document.title=`CASWARI-TEACHER-${histTab==='attendance'?'Rekap-Absensi':'Rekap-Penilaian'}`;window.print();setTimeout(()=>{document.title=old;document.getElementById('dynamicPrintPageStyle')?.remove()},1200)}
 function printDirect(){printOrientation();window.print();setTimeout(()=>document.getElementById('dynamicPrintPageStyle')?.remove(),1200)}
-async function exportHistoryJpg(){let target=document.getElementById('historyResult');if(!target||!target.innerHTML.trim())return toast('Tidak ada laporan untuk disimpan');try{toast('Menyiapkan foto laporan...');let clone=target.cloneNode(true);clone.style.width='1050px';clone.style.maxWidth='none';clone.style.background='#fff';clone.style.padding='24px';let css='';for(const sheet of [...document.styleSheets]){try{css+=[...sheet.cssRules].map(r=>r.cssText).join('\n')}catch(e){}}css+=' body{margin:0;background:#fff;color:#000;font-family:Arial,sans-serif} .print-area{display:block!important} .footerprint{position:static!important;margin-top:24px;text-align:right} .tablewrap{overflow:visible!important} table{width:100%;border-collapse:collapse} th,td{border:1px solid #000!important;color:#000!important} .reporthead{text-align:center}';let html=`<div xmlns="http://www.w3.org/1999/xhtml"><style>${css}</style>${clone.outerHTML}</div>`;let exportHeight=Math.max(300,target.scrollHeight+60);let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="${exportHeight}"><foreignObject width="1100" height="${exportHeight}">${html}</foreignObject></svg>`;let blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob),img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});let scale=1.05,w=1100,h=Math.ceil(img.height*scale),landscape=[...target.querySelectorAll('.multi-meeting')].some(t=>t.querySelectorAll('thead th').length>=10),canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;let ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);let pageH=Math.round(w*(landscape?210:297)/(landscape?297:210)),pages=Math.max(1,Math.ceil(h/pageH));for(let i=0;i<pages;i++){let part=document.createElement('canvas');part.width=w;part.height=Math.min(pageH,h-i*pageH);let pc=part.getContext('2d');pc.fillStyle='#fff';pc.fillRect(0,0,part.width,part.height);pc.drawImage(canvas,0,i*pageH,w,part.height,0,0,w,part.height);let data=part.toDataURL('image/jpeg',0.94),a=document.createElement('a');a.href=data;a.download=`CASWARI-TEACHER-${histTab==='attendance'?'Absensi':'Penilaian'}-Halaman-${i+1}.jpg`;document.body.appendChild(a);a.click();a.remove()}toast(`${pages} foto laporan berhasil disiapkan`)}catch(e){console.error(e);toast('Foto belum dapat dibuat di browser ini. Silakan gunakan PDF atau Cetak Langsung.')}}
-function statusCode(status){return ({Hadir:'H',Izin:'I',Sakit:'S',Alpa:'A'})[status]||'-'}
+async function exportHistoryJpg(){
+ let target=document.getElementById('historyResult');
+ if(!target||!target.innerHTML.trim())return toast('Tidak ada laporan untuk disimpan');
+
+ let wrapper=null;
+
+ try{
+  toast('Menyiapkan foto laporan...');
+
+  if(!window.html2canvas){
+   await new Promise((resolve,reject)=>{
+    let script=document.createElement('script');
+    script.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+    script.onload=resolve;
+    script.onerror=()=>reject(new Error('Gagal memuat html2canvas'));
+    document.head.appendChild(script);
+   });
+  }
+
+  wrapper=document.createElement('div');
+  wrapper.style.cssText='position:fixed;left:-12000px;top:0;width:1050px;background:#fff;z-index:-1;';
+
+  let clone=target.cloneNode(true);
+  clone.style.cssText+='width:1050px;max-width:none;background:#fff;color:#000;padding:24px;box-sizing:border-box;';
+
+  wrapper.appendChild(clone);
+  document.body.appendChild(wrapper);
+
+  let canvas=await html2canvas(clone,{
+   backgroundColor:'#ffffff',
+   scale:1.5,
+   useCORS:true,
+   allowTaint:false,
+   logging:false,
+   width:1050,
+   windowWidth:1100
+  });
+
+  let landscape=[...target.querySelectorAll('.multi-meeting')]
+   .some(t=>t.querySelectorAll('thead th').length>=10);
+
+  let pageH=Math.round(canvas.width*(landscape?210:297)/(landscape?297:210));
+  let pages=Math.max(1,Math.ceil(canvas.height/pageH));
+
+  for(let i=0;i<pages;i++){
+   let part=document.createElement('canvas');
+   part.width=canvas.width;
+   part.height=Math.min(pageH,canvas.height-i*pageH);
+
+   let ctx=part.getContext('2d');
+   ctx.fillStyle='#fff';
+   ctx.fillRect(0,0,part.width,part.height);
+   ctx.drawImage(canvas,0,i*pageH,canvas.width,part.height,0,0,canvas.width,part.height);
+
+   let blob=await new Promise(resolve=>part.toBlob(resolve,'image/jpeg',0.94));
+   if(!blob)throw new Error('Gagal membuat JPG');
+
+   let url=URL.createObjectURL(blob);
+   let a=document.createElement('a');
+   a.href=url;
+   a.download=`CASWARI-TEACHER-${histTab==='attendance'?'Absensi':'Penilaian'}-Halaman-${i+1}.jpg`;
+   document.body.appendChild(a);
+   a.click();
+   a.remove();
+
+   setTimeout(()=>URL.revokeObjectURL(url),3000);
+  }
+
+  toast(`${pages} foto laporan berhasil disiapkan`);
+
+ }catch(e){
+  console.error(e);
+  toast('Gagal membuat foto. Periksa koneksi internet lalu coba lagi.');
+ }finally{
+  if(wrapper)wrapper.remove();
+ }
+}function statusCode(status){return ({Hadir:'H',Izin:'I',Sakit:'S',Alpa:'A'})[status]||'-'}
 function longDate(value){let d=value?new Date(value+'T12:00:00'):new Date();let months=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`}
 function showHistory(){
  let raw=school(),pd=periodData(raw,histPeriodKey||raw.activePeriodKey),s=Object.assign({},raw,pd),isA=histTab==='attendance';
