@@ -36,6 +36,21 @@
  .print-area .assessment-recap .student-name{min-width:105px}
  .print-area .assessment-recap td b{font-weight:700!important}
 }
+
+/* Pembeda baris siswa: abu-abu sangat tipis pada baris ganjil */
+.tablewrap table tbody tr:nth-child(odd) > td,
+#historyResult table tbody tr:nth-child(odd) > td {
+  background-color: #F5F5F5 !important;
+}
+@media print {
+  .tablewrap table tbody tr:nth-child(odd) > td,
+  #historyResult table tbody tr:nth-child(odd) > td {
+    background-color: #F5F5F5 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
 </style></head><body>
 <header class="top"><div class="brand"><div class="logo">CT</div><div>CASWARI TEACHER<small style="display:block;font-weight:400;opacity:.8;letter-spacing:0">Aplikasi Kehadiran Siswa</small></div></div><div class="schoolpick"><select id="schoolSelect" aria-label="Pilih sekolah"></select><span>▾</span><button class="small secondary" onclick="openSchoolModal()">＋</button></div></header>
 <div class="wrap"><nav class="nav" id="nav"><button data-page="home" class="active">Beranda</button><button data-page="school">Sekolah</button><button data-page="classes">Kelas</button><button data-page="attendance">Absensi</button><button data-page="assessment">Penilaian</button><button data-page="history">Riwayat</button><button data-page="settings" title="Pengaturan">⚙</button></nav><div id="periodRibbon" class="period-ribbon"></div><main id="main"></main></div><div class="toast" id="toast"></div><div id="modalRoot"></div>
