@@ -379,8 +379,12 @@ async function exportHistoryJpg(){
   if(wrapper)wrapper.remove();
  }
 }function statusCode(status){return ({Hadir:'H',Izin:'I',Sakit:'S',Alpa:'A'})[status]||'-'}
-function longDate(value){let d=value?new Date(value+'T12:00:00'):new Date();let months=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`}
-function showHistory(){
+function longDate(value){
+ let d=value?new Date(value+'T12:00:00'):new Date();
+ let months=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+ let day=String(d.getDate()).padStart(2,'0');
+ return `${day} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}function showHistory(){
  let raw=school(),pd=periodData(raw,histPeriodKey||raw.activePeriodKey),s=Object.assign({},raw,pd),isA=histTab==='attendance';
  let baseArr=(isA?s.attendance:s.assessments).filter(x=>(!v('hFrom')||x.date>=v('hFrom'))&&(!v('hTo')||x.date<=v('hTo'))&&(!v('hClass')||x.classId===v('hClass'))).sort((a,b)=>a.date.localeCompare(b.date)||Number(a.meeting)-Number(b.meeting));
  let meetingSelect=document.getElementById('hMeeting'),meetingNums=[...new Set(baseArr.map(x=>Number(x.meeting)).filter(Number.isFinite))].sort((a,b)=>a-b);
