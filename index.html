@@ -359,15 +359,7 @@ function changePrintMode(mode){histPrintMode[histTab]=mode;histMeeting[histTab]=
 function openPrintOptions(){
  histMode[histTab]='print';
  document.querySelectorAll('.history-mode button').forEach(b=>b.classList.toggle('active',b.classList.contains('printer-only')));
- modal(`<h3>Pilih Format Cetak</h3>
- <p class="muted">Laporan ${histTab==='attendance'?'absensi':'penilaian'} akan disimpan dalam format PDF.</p>
- <div class="print-option-list">
- <button class="print-option" onclick="closeModal();printAsPdf()">
- <span class="print-option-icon">PDF</span>
- <span><b>Simpan sebagai PDF</b><small>Untuk arsip dan dokumen.</small></span>
- </button>
- </div>
- <div class="actions"><button class="secondary" onclick="closeModal()">Batal</button></div>`)
+ printAsPdf();
 }
 function printOrientation(){let wide=[...document.querySelectorAll('.multi-meeting')].some(t=>t.querySelectorAll('thead th').length>=10);let style=document.getElementById('dynamicPrintPageStyle');if(!style){style=document.createElement('style');style.id='dynamicPrintPageStyle';document.head.appendChild(style)}style.textContent=`@media print{@page{size:A4 ${wide?'landscape':'portrait'};margin:12mm}}`;return wide}
 function printAsPdf(){let old=document.title;printOrientation();document.title=`CASWARI-TEACHER-${histTab==='attendance'?'Rekap-Absensi':'Rekap-Penilaian'}`;window.print();setTimeout(()=>{document.title=old;document.getElementById('dynamicPrintPageStyle')?.remove()},1200)}
