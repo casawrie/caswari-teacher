@@ -298,92 +298,23 @@ function classOptionsForPeriod(raw,key){let p=periodData(raw,key);return (p?.cla
 function changeHistoryPeriod(key){histPeriodKey=key;histMeeting[histTab]='';render()}
 function changeHistoryPeriodByParts(){let s=school(),key=periodKey(v('hYear'),v('hSemester'));if(!s.periods[key])return toast('Periode tersebut belum tersedia');histPeriodKey=key;histMeeting[histTab]='';render()}
 function changePrintMode(mode){histPrintMode[histTab]=mode;histMeeting[histTab]='';let box=document.getElementById('meetingChoice');if(box)box.classList.toggle('hidden',mode!=='one');showHistory()}function changeMeeting(value){histMeeting[histTab]=value;showHistory()}function setHistMode(m){histMode[histTab]=m;showHistory();document.querySelectorAll('.history-mode button').forEach(b=>b.classList.toggle('active',m==='show'?b.textContent.trim()==='Tampilkan':b.classList.contains('printer-only')))}
-function openPrintOptions(){histMode[histTab]='print';document.querySelectorAll('.history-mode button').forEach(b=>b.classList.toggle('active',b.classList.contains('printer-only')));modal(`<h3>Pilih Format Cetak</h3><p class="muted">Pilih cara menyimpan atau mencetak laporan ${histTab==='attendance'?'absensi':'penilaian'}.</p><div class="print-option-list"><button class="print-option" onclick="closeModal();printAsPdf()"><span class="print-option-icon">PDF</span><span><b>Simpan sebagai PDF</b><small>Untuk arsip dan dokumen.</small></span></button><button class="print-option" onclick="closeModal();exportHistoryJpg()"><span class="print-option-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><span><b>Simpan sebagai Foto JPG</b><small>Satu foto untuk setiap halaman laporan.</small></span></button><button class="print-option" onclick="closeModal();printDirect()"><span class="print-option-icon"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg></span><span><b>Cetak Langsung</b><small>Kirim laporan ke printer.</small></span></button></div><div class="actions"><button class="secondary" onclick="closeModal()">Batal</button></div>`)}
+
+function openPrintOptions(){
+ histMode[histTab]='print';
+ document.querySelectorAll('.history-mode button').forEach(b=>b.classList.toggle('active',b.classList.contains('printer-only')));
+ modal(`<h3>Pilih Format Cetak</h3>
+ <p class="muted">Laporan ${histTab==='attendance'?'absensi':'penilaian'} akan disimpan dalam format PDF.</p>
+ <div class="print-option-list">
+ <button class="print-option" onclick="closeModal();printAsPdf()">
+ <span class="print-option-icon">PDF</span>
+ <span><b>Simpan sebagai PDF</b><small>Untuk arsip dan dokumen.</small></span>
+ </button>
+ </div>
+ <div class="actions"><button class="secondary" onclick="closeModal()">Batal</button></div>`)
+}
 function printOrientation(){let wide=[...document.querySelectorAll('.multi-meeting')].some(t=>t.querySelectorAll('thead th').length>=10);let style=document.getElementById('dynamicPrintPageStyle');if(!style){style=document.createElement('style');style.id='dynamicPrintPageStyle';document.head.appendChild(style)}style.textContent=`@media print{@page{size:A4 ${wide?'landscape':'portrait'};margin:12mm}}`;return wide}
 function printAsPdf(){let old=document.title;printOrientation();document.title=`CASWARI-TEACHER-${histTab==='attendance'?'Rekap-Absensi':'Rekap-Penilaian'}`;window.print();setTimeout(()=>{document.title=old;document.getElementById('dynamicPrintPageStyle')?.remove()},1200)}
-function printDirect(){printOrientation();window.print();setTimeout(()=>document.getElementById('dynamicPrintPageStyle')?.remove(),1200)}
-async function exportHistoryJpg(){
- let target=document.getElementById('historyResult');
- if(!target||!target.innerHTML.trim())return toast('Tidak ada laporan untuk disimpan');
-
- let wrapper=null;
-
- try{
-  toast('Menyiapkan foto laporan...');
-
-  if(!window.html2canvas){
-   await new Promise((resolve,reject)=>{
-    let script=document.createElement('script');
-    script.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
-    script.onload=resolve;
-    script.onerror=()=>reject(new Error('Gagal memuat html2canvas'));
-    document.head.appendChild(script);
-   });
-  }
-
-  wrapper=document.createElement('div');
-  wrapper.style.cssText='position:fixed;left:-12000px;top:0;width:1050px;background:#fff;z-index:-1;';
-
-  let clone=target.cloneNode(true);
-  clone.style.cssText+='width:1050px;max-width:none;background:#fff;color:#000;padding:24px;box-sizing:border-box;';
-clone.querySelectorAll('.reporthead, .reporthead-inner, .report-identity, .report-logo, .report-title').forEach(el=>{
- el.style.display='block';
- el.style.visibility='visible';
- el.style.opacity='1';
- el.style.color='#000';
-});
-  wrapper.appendChild(clone);
-  document.body.appendChild(wrapper);
-
-  let canvas=await html2canvas(clone,{
-   backgroundColor:'#ffffff',
-   scale:1.5,
-   useCORS:true,
-   allowTaint:false,
-   logging:false,
-   width:1050,
-   windowWidth:1100
-  });
-
-  let landscape=[...target.querySelectorAll('.multi-meeting')]
-   .some(t=>t.querySelectorAll('thead th').length>=10);
-
-  let pageH=Math.round(canvas.width*(landscape?210:297)/(landscape?297:210));
-  let pages=Math.max(1,Math.ceil(canvas.height/pageH));
-
-  for(let i=0;i<pages;i++){
-   let part=document.createElement('canvas');
-   part.width=canvas.width;
-   part.height=Math.min(pageH,canvas.height-i*pageH);
-
-   let ctx=part.getContext('2d');
-   ctx.fillStyle='#fff';
-   ctx.fillRect(0,0,part.width,part.height);
-   ctx.drawImage(canvas,0,i*pageH,canvas.width,part.height,0,0,canvas.width,part.height);
-
-   let blob=await new Promise(resolve=>part.toBlob(resolve,'image/jpeg',0.94));
-   if(!blob)throw new Error('Gagal membuat JPG');
-
-   let url=URL.createObjectURL(blob);
-   let a=document.createElement('a');
-   a.href=url;
-   a.download=`CASWARI-TEACHER-${histTab==='attendance'?'Absensi':'Penilaian'}-Halaman-${i+1}.jpg`;
-   document.body.appendChild(a);
-   a.click();
-   a.remove();
-
-   setTimeout(()=>URL.revokeObjectURL(url),3000);
-  }
-
-  toast(`${pages} foto laporan berhasil disiapkan`);
-
- }catch(e){
-  console.error(e);
-  toast('Gagal membuat foto. Periksa koneksi internet lalu coba lagi.');
- }finally{
-  if(wrapper)wrapper.remove();
- }
-}function statusCode(status){return ({Hadir:'H',Izin:'I',Sakit:'S',Alpa:'A'})[status]||'-'}
+function statusCode(status){return ({Hadir:'H',Izin:'I',Sakit:'S',Alpa:'A'})[status]||'-'}
 function longDate(value){
  let d=value?new Date(value+'T12:00:00'):new Date();
  let months=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
